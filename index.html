@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주간_업무분장표 - Excel</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;height:100vh;display:flex;flex-direction:column;font:12px "Segoe UI","맑은 고딕",sans-serif;color:#222;background:#fff;overflow:hidden;user-select:none}
+  button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:4px;cursor:pointer}
+  button:hover:not(:disabled){background:#e8f2ec}
+  button:disabled{opacity:.4;cursor:default}
+  .title{display:flex;justify-content:space-between;align-items:center;background:#107c41;color:#fff;padding:6px 12px}
+  .search{background:#e7f1ec;color:#456;border-radius:4px;padding:3px 0;width:32%;text-align:center}
+  .tabs{display:flex;gap:20px;padding:6px 14px 4px;background:#f5f5f5}
+  .tabs .on{border-bottom:3px solid #107c41;font-weight:600}
+  .ribbon{display:flex;gap:0;background:#f5f5f5;border-bottom:1px solid #d6d6d6;padding:2px 6px 0;overflow-x:auto;flex:none}
+  .group{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #d6d6d6;padding:0 6px}
+  .group>div{display:flex;gap:2px;flex:1;align-items:stretch}
+  .group>small{text-align:center;color:#777;padding:2px}
+  .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:3px 6px;white-space:nowrap}
+  .rb i{font-style:normal;font-size:20px;line-height:26px}
+  .rb em{font-style:normal;color:#107c41}
+  .rb[aria-pressed=true]{background:#d3e9dc;border-color:#107c41}
+  .formula{display:flex;border-bottom:1px solid #d6d6d6;align-items:center;flex:none}
+  .formula span{padding:3px 10px;border-right:1px solid #d6d6d6}
+  #name{width:90px} #fx{flex:1;border:0;font-family:Consolas,"맑은 고딕",monospace;white-space:nowrap;overflow:hidden}
+  .sheet{flex:1;min-height:0;display:grid;grid-template-columns:34px 1fr;grid-template-rows:20px 1fr}
+  .cols,.rows{display:grid;background:#f5f5f5;text-align:center;color:#555}
+  .cols{grid-template-columns:repeat(12,1fr);border-bottom:1px solid #bbb}
+  .rows{grid-template-rows:repeat(8,1fr);border-right:1px solid #bbb;align-items:center}
+  .cols span{border-right:1px solid #d6d6d6;line-height:19px}
+  .rows span{border-bottom:1px solid #d6d6d6;height:100%;display:grid;place-content:center}
+  .board{position:relative;overflow:hidden}
+  #grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(8,1fr)}
+  #grid button{border:0;border-right:1px solid #e1e1e1;border-bottom:1px solid #e1e1e1;border-radius:0;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;line-height:1.3}
+  #grid button i{font-style:normal;font-size:20px;line-height:22px}
+  #grid button.path{background:#fdf0d5;border-color:#f0dcae;color:#b8933f;font-size:16px}
+  #grid button.path b{font-size:11px;color:#8a6410}
+  .range{position:absolute;border:2px dashed #107c41;background:#107c4114;border-radius:50%;transform:translate(-50%,-50%)}
+  #grid button.staff{background:#eef7f1}
+  #grid button.boost{box-shadow:inset 0 -3px #c58a4a}
+  #grid button.act i{animation:act .25s}
+  #grid button:focus-visible,#grid button:hover{outline:2px solid #107c41;outline-offset:-2px}
+  #layer{position:absolute;inset:0;pointer-events:none}
+  .work{position:absolute;width:0;height:0;display:flex;align-items:center;justify-content:center}
+  .card{background:#fff;border:1px solid #bbb;border-left:4px solid #4472c4;border-radius:3px;box-shadow:0 2px 5px #0003;padding:2px 5px 4px;text-align:center;white-space:nowrap;position:relative}
+  .card u{position:absolute;left:0;bottom:0;height:3px;background:#70ad47;text-decoration:none}
+  .meeting .card{border-left-color:#7030a0} .mail .card{border-left-color:#ed7d31} .urgent .card{border:2px solid #c00;background:#ffe9e9;font-weight:700;font-size:14px}
+  .slow .card{background:#e3f0fc}
+  .shot,.pop{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+  .shot{font-size:15px}
+  .pop{font-weight:700;color:#c55a11;text-shadow:0 0 3px #fff,0 0 3px #fff}
+  .pop.money{color:#107c41} .pop.bad{color:#c00;font-size:15px}
+  .board.hurt{animation:hurt .4s}
+  #banner{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#fff;border:1px solid #888;box-shadow:0 8px 30px #0004;border-radius:6px;padding:14px 22px;text-align:center;line-height:1.8;width:max-content;max-width:92%}
+  #banner b{font-size:15px}
+  #banner button{border-color:#107c41;background:#107c41;color:#fff;padding:5px 18px;margin-top:6px}
+  #banner button:hover{background:#0c6433}
+  .sheettabs{display:flex;gap:4px;background:#f5f5f5;border-top:1px solid #d6d6d6;padding:0 40px;flex:none}
+  .sheettabs button{padding:4px 14px;border-radius:0} .sheettabs button[aria-pressed=true]{background:#fff;color:#107c41;font-weight:700;border-bottom:2px solid #107c41}
+  .status{display:flex;justify-content:space-between;background:#f5f5f5;border-top:1px solid #d6d6d6;padding:3px 12px;color:#555;flex:none;gap:12px;white-space:nowrap;overflow:hidden}
+  [hidden]{display:none!important}
+  @keyframes act{50%{transform:translateY(-4px) scale(1.2)}}
+  @keyframes hurt{30%{background:#ffd0d0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  /* 꾸미기: 사장님 모드(body.boss)에서는 전부 꺼진다 */
+  svg.art{display:block;overflow:visible}
+  #grid button svg.art{height:min(64%,62px);aspect-ratio:1}
+  .rb svg.art{width:30px;height:30px}
+  body:not(.boss) #grid button{background:#e4f1e0;border-color:#d3e6ce}
+  body:not(.boss) #grid button.alt{background:#dcecd7}
+  body:not(.boss) #grid button.path{background:#e9cf9c;border-color:#e9cf9c;color:#a67c3d;font-size:22px;font-weight:700}
+  body:not(.boss) #grid button.staff{background:radial-gradient(ellipse 36% 14% at 50% 72%,#0003 98%,#0000),#cfe6d4}
+  body:not(.boss) #grid button.staff span{font-weight:700;background:#fff;border-radius:8px;padding:0 6px;box-shadow:0 1px 2px #0003}
+  body:not(.boss) #grid button.staff svg{animation:idle 1.6s ease-in-out infinite}
+  body:not(.boss) #grid button.act svg{animation:act .25s}
+  .mob{position:relative;width:46px;flex:none;text-align:center;filter:drop-shadow(0 4px 3px #0004)}
+  .mob svg{width:46px;height:46px;animation:walk .5s ease-in-out infinite alternate}
+  .urgent .mob,.urgent .mob svg{width:70px}.urgent .mob svg{height:70px}
+  .hp{height:6px;background:#fff;border:1px solid #555;border-radius:4px;overflow:hidden}
+  .hp u{display:block;height:100%;background:#57b947;text-decoration:none}
+  .mob span{display:none}
+  .slow .mob{filter:drop-shadow(0 0 6px #2f8fe0) saturate(.5)}
+  .shot{font-size:20px}
+  .pop{font-size:14px}
+  .bit{position:absolute;width:7px;height:10px;border-radius:2px}
+  #title{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:44px;font-weight:900;color:#107c41;-webkit-text-stroke:6px #fff;paint-order:stroke fill;opacity:0;pointer-events:none}
+  @keyframes idle{50%{transform:translateY(-3px)}}
+  @keyframes walk{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-3px)}}
+  #banner{z-index:2;max-height:96%;overflow:auto}
+  .stages{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;max-width:520px}
+  #banner .stages button{background:#fff;color:#222;border:1px solid #bbb;padding:6px;margin:0;width:150px}
+  #banner .stages button:hover{background:#e8f2ec;border-color:#107c41}
+  .stages svg{display:block;width:100%;background:#e4f1e0;border-radius:4px}
+  #banner button{margin:6px 3px 0}
+  /* 사장님 모드: 스프레드시트 위장 화면 */
+  #boss{position:fixed;inset:0;z-index:10;background:#fff;display:flex;flex-direction:column;font:13px Arial,"맑은 고딕",sans-serif;color:#1f1f1f}
+  #boss .top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#f9fbfd}
+  #boss .logo{width:26px;height:34px;border-radius:3px;background:#0f9d58;color:#fff;display:grid;place-content:center;font-size:17px}
+  #boss .name{font-size:18px} #boss .name small{background:#188038;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:2px 4px;margin-left:8px;vertical-align:middle}
+  #boss .menu{word-spacing:14px;color:#333;margin-top:3px}
+  #boss .share{margin-left:auto;background:#c2e7ff;border-radius:20px;padding:10px 22px;font-weight:700}
+  #boss .tool{margin:0 10px 4px;background:#eef2f9;border-radius:20px;padding:7px 18px;white-space:pre;overflow:hidden;color:#444}
+  #boss .fbar{border-block:1px solid #ddd;padding:5px 12px;white-space:pre}
+  #boss .scroll{flex:1;overflow:auto}
+  #boss table{border-collapse:collapse;table-layout:fixed;width:100%;min-width:900px;text-align:center}
+  #boss th,#boss td{border:1px solid #c9c9c9;height:24px;padding:2px 4px;overflow:hidden}
+  #boss th{background:#f8f9fa;font-weight:400;color:#555;font-size:11px}
+  #boss .h1{font-size:19px;font-weight:700;text-align:left;white-space:nowrap;border-right:0}
+  #boss .sub{text-align:left;color:#666;font-size:12px}
+  #boss .navy{background:#243a5a;color:#fff;font-weight:700} #boss .blue2{background:#3b5a80;color:#fff;font-weight:700}
+  #boss .rest{background:#ededed} #boss tr.lesson td{height:46px}
+  #boss .one{background:#dbeaf6} #boss .grp{background:#e2f0da;font-weight:700} #boss .hw{background:#fff1cc}
+  #boss .btabs{display:flex;gap:2px;background:#f9fbfd;border-top:1px solid #ddd;padding:0 50px;white-space:nowrap;overflow:hidden}
+  #boss .btabs span{padding:8px 14px} #boss .btabs span:first-child{background:#e1e9f7;color:#0b57d0;font-weight:700}
+  /* 사실적인 질감 */
+  #grid button{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#b98a5a,#a9784a)!important;border-color:#8c6239!important}
+  #grid button.alt{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.015 .4' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,#b08052,#9f7044)!important}
+  #grid button.path{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#59616e,#4b5260)!important;border-color:#4f5765!important;color:#cfd6e2!important;text-shadow:0 1px 2px #000}
+  #grid button.path b{color:#fff!important;background:#0008;border-radius:4px;padding:2px 6px}
+  #grid button.staff{background:radial-gradient(circle at 50% 40%,#ffe9b866,#0000 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#b98a5a,#a9784a)!important}
+  #grid button.staff span{background:#1c222bd9!important;color:#fff;border:1px solid #ffffff55}
+  #grid button svg.art{height:min(76%,82px)!important;filter:drop-shadow(3px 4px 2px #0007)}
+  #board::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(ellipse at 28% 12%,#fff3d040,#0000 45%),radial-gradient(ellipse at center,#0000 55%,#1a0f0670)}
+  #layer{z-index:1} #banner{z-index:3!important} #title{z-index:2;color:#ffd35a!important;-webkit-text-stroke:6px #3a2410!important;filter:drop-shadow(0 0 18px #ffb300)}
+  .mob,.mob svg{width:52px!important} .mob svg{height:52px!important;animation:glide .7s ease-in-out infinite alternate!important}
+  .urgent .mob,.urgent .mob svg{width:76px!important} .urgent .mob svg{height:76px!important}
+  .urgent .mob{filter:drop-shadow(0 0 14px #ff6a00)!important}
+  .hp{border:1px solid #000;background:#3a1010!important} .hp u{background:linear-gradient(#9cf06a,#2f9e2f)!important}
+  .shot{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffc53d)}
+  .pop{color:#ffd35a!important;text-shadow:0 1px 3px #000,0 0 6px #000!important;font-size:16px!important}
+  .pop.money{color:#7dff9a!important} .pop.bad{color:#ff6b6b!important}
+  .flash{position:absolute;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(#fff,#ffd35acc 35%,#ff7a0000 70%);mix-blend-mode:screen}
+  .coin{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#e8b020 55%,#8a5a00);box-shadow:0 2px 3px #0008}
+  .scrap{position:absolute;width:9px;height:11px;background:linear-gradient(135deg,#fff,#cfd3da);box-shadow:0 1px 2px #0008}
+  .board.quake{animation:quake .5s}
+  @keyframes glide{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
+  @keyframes quake{20%,60%{transform:translate(-6px,3px)}40%,80%{transform:translate(6px,-3px)}}
+</style>
+</head>
+<body>
+<div class="title"><span>▦ 주간_업무분장표.xlsx · 저장됨</span><span class="search">🔍 검색(Alt+Q)</span><span>— ▢ ✕</span></div>
+<div class="tabs"><span>파일</span><span class="on">홈</span><span>삽입</span><span>페이지 레이아웃</span><span>수식</span><span>데이터</span><span>검토</span><span>보기</span></div>
+<div class="ribbon" id="ribbon">
+  <div class="group"><div id="tools"></div><small>인력 배치 (숫자키 1~7)</small></div>
+  <div class="group"><div>
+    <button class="rb" id="start"><i>▶</i><span></span></button>
+    <button class="rb" id="fast" aria-pressed="false"><i>⏩</i>2배속</button>
+    <button class="rb" id="sound" aria-pressed="true"><i>🔊</i><span>소리 (M)</span></button>
+    <button class="rb" id="again"><i>↻</i><span>새 게임</span></button>
+  </div><small>업무 진행</small></div>
+</div>
+<div class="formula"><span id="name">A1</span><span>fx</span><span id="fx" aria-live="polite"></span></div>
+<div class="sheet">
+  <div style="background:#f5f5f5"></div>
+  <div class="cols" id="cols"></div>
+  <div class="rows" id="rows"></div>
+  <div class="board" id="board">
+    <div id="grid"></div>
+    <div id="layer"></div>
+    <div id="title" aria-hidden="true"></div>
+    <div id="banner"></div>
+  </div>
+</div>
+<div class="sheettabs" id="maps"></div>
+<div class="status"><span id="status"></span><span>Esc: 사장님 오셨다　　▦ ▤ 100%</span></div>
+
+<div id="boss" hidden></div>
+
+<script id="logic">
+const ROWS = 8, COLS = 12, LAST = 10;
+// 길은 꺾이는 지점 [열, 행] 목록
+const MAPS = [
+  { name: '1단계 · 신입', hard: 1.05,    points: [[0,1],[9,1],[9,4],[2,4],[2,6],[11,6]] },
+  { name: '2단계 · 대리', hard: 1.15,  points: [[0,6],[3,6],[3,1],[6,1],[6,6],[9,6],[9,1],[11,1]] },
+  { name: '3단계 · 과장', hard: .95,    points: [[0,4],[4,4],[4,1],[8,1],[8,6],[11,6]] },
+  { name: '4단계 · 부장', hard: .75,  points: [[0,2],[5,2],[5,5],[11,5]] },
+  { name: '5단계 · 임원', hard: .75,    points: [[0,3],[6,3],[6,4],[11,4]] },
+];
+const STAFF = {
+  intern: { icon: '🐣', name: '인턴', cost: 50,  dmg: 8,  rate: .8,  range: 1.6, shot: '📎', tip: '싸고 빠른 손' },
+  senior: { icon: '👔', name: '대리', cost: 120, dmg: 28, rate: 1.1, range: 2.3, shot: '⌨️', tip: '실무 에이스, 큰 처리량' },
+  chief:  { icon: '🧐', name: '과장', cost: 150, dmg: 12, rate: 1,   range: 2.6, shot: '💬', tip: '"잠깐만" 업무를 늦춤', slow: true },
+  lead:   { icon: '📢', name: '팀장', cost: 180, dmg: 16, rate: 1.4, range: 2,   shot: '🗯️', tip: '회의 소집: 뭉친 업무를 한꺼번에', splash: 1.2 },
+  coffee: { icon: '☕', name: '커피머신', cost: 100, tip: '주변 8칸 작업 속도 +40%' },
+};
+const WORK = {
+  mail:    { icon: '📧', name: '메일',   hp: 18,  speed: 1.25, pay: 10 },
+  report:  { icon: '📄', name: '보고서', hp: 45,  speed: .8,   pay: 18 },
+  meeting: { icon: '🗓️', name: '회의',   hp: 140, speed: .55,  pay: 40 },
+  urgent:  { icon: '🔥', name: '긴급건', hp: 420, speed: .5,   pay: 150, damage: 3 },
+};
+
+// 길이 지나는 칸을 순서대로
+function route(map) {
+  const { points } = MAPS[map], cells = [points[0]];
+  for (const [x, y] of points.slice(1)) {
+    let [cx, cy] = cells.at(-1);
+    while (cx !== x || cy !== y) cells.push([cx += Math.sign(x - cx), cy += Math.sign(y - cy)]);
+  }
+  return cells;
+}
+// 출발점에서 d칸 나아간 위치 (칸 중심 좌표)
+function pos(path, d) {
+  const i = Math.max(0, Math.min(path.length - 2, Math.floor(d))), f = Math.max(0, Math.min(1, d - i));
+  const [a, b] = [path[i], path[i + 1]];
+  return [a[0] + (b[0] - a[0]) * f + .5, a[1] + (b[1] - a[1]) * f + .5];
+}
+
+const newGame = (map = 0) => ({ map, path: route(map), money: 230, rep: 5, week: 1, staff: {}, work: [],
+  queue: [], timer: 0, running: false, over: '', done: 0, events: [], id: 0 });
+const promoteCost = p => Math.round(STAFF[p.type].cost * p.level);
+const power = p => STAFF[p.type].dmg * 1.7 ** (p.level - 1);
+const boosted = (s, p) => Object.values(s.staff).some(o =>
+  o.type === 'coffee' && Math.abs(o.row - p.row) <= 1 && Math.abs(o.col - p.col) <= 1);
+const onPath = (s, row, col) => s.path.some(([x, y]) => x === col && y === row);
+
+// tool: 직원 종류 | 'promote' | 'fire'
+function act(s, row, col, tool) {
+  const key = row + ',' + col, p = s.staff[key];
+  if (s.over) return false;
+  if (tool === 'fire') {
+    if (!p) return false;
+    s.money += Math.floor(STAFF[p.type].cost / 2);
+    return delete s.staff[key];
+  }
+  if (tool === 'promote') {
+    if (!p || p.type === 'coffee' || p.level >= 3 || s.money < promoteCost(p)) return false;
+    s.money -= promoteCost(p); p.level++;
+    return true;
+  }
+  if (p || onPath(s, row, col) || s.money < STAFF[tool].cost) return false;
+  s.money -= STAFF[tool].cost;
+  s.staff[key] = { type: tool, row, col, level: 1, wait: 0 };
+  return true;
+}
+
+function wave(week) {
+  const list = [];
+  for (let i = 0; i < 5 + 2 * week; i++)
+    list.push(week >= 3 && i % 6 === 5 ? 'meeting' : week >= 2 && i % 3 === 2 ? 'mail' : i % 2 && week < 2 ? 'mail' : 'report');
+  if (week === 4 || week === 7 || week === LAST) list.push('urgent');
+  if (week === LAST) list.push('urgent');
+  return list;
+}
+function startWeek(s) {
+  if (s.running || s.over) return;
+  s.queue = wave(s.week); s.timer = 0; s.running = true;
+}
+
+function step(s, dt) {
+  if (!s.running) return;
+  s.timer -= dt;
+  if (s.queue.length && s.timer <= 0) {
+    const type = s.queue.shift(), hp = Math.round(WORK[type].hp * MAPS[s.map].hard * 1.26 ** (s.week - 1));
+    s.work.push({ id: ++s.id, type, d: 0, hp, max: hp, slow: 0 });
+    s.timer = Math.max(.45, 1.5 - s.week * .11);
+  }
+  for (const w of s.work) {
+    w.d += WORK[w.type].speed * dt * (w.slow > 0 ? .5 : 1);
+    w.slow -= dt;
+    [w.x, w.y] = pos(s.path, w.d);
+  }
+  for (const p of Object.values(s.staff)) {
+    const t = STAFF[p.type];
+    if (!t.dmg) continue;
+    p.wait -= dt * (boosted(s, p) ? 1.4 : 1);
+    if (p.wait > 0) continue;
+    // 사거리 안에서 가장 멀리 간 업무부터
+    let target = null;
+    for (const w of s.work)
+      if (w.hp > 0 && Math.hypot(w.x - p.col - .5, w.y - p.row - .5) <= t.range && (!target || w.d > target.d)) target = w;
+    if (!target) continue;
+    const dmg = Math.round(power(p));
+    const hits = t.splash ? s.work.filter(w => w.hp > 0 && Math.hypot(w.x - target.x, w.y - target.y) <= t.splash) : [target];
+    for (const w of hits) {
+      w.hp -= dmg;
+      if (t.slow) w.slow = 1.5;
+      s.events.push({ kind: 'hit', x: w.x, y: w.y, dmg });
+    }
+    p.wait = t.rate;
+    s.events.push({ kind: 'shot', row: p.row, col: p.col, x: target.x, y: target.y, icon: t.shot });
+  }
+  s.work = s.work.filter(w => {
+    const k = WORK[w.type];
+    if (w.hp <= 0) {
+      s.money += k.pay; s.done++;
+      s.events.push({ kind: 'done', x: w.x, y: w.y, pay: k.pay });
+      return false;
+    }
+    if (w.d >= s.path.length - 1) {
+      s.rep -= k.damage || 1;
+      s.events.push({ kind: 'leak', x: w.x, y: w.y, damage: k.damage || 1 });
+      return false;
+    }
+    return true;
+  });
+  if (s.rep <= 0) { s.rep = 0; s.running = false; s.over = 'lose'; }
+  else if (!s.queue.length && !s.work.length) {
+    s.running = false;
+    if (s.week === LAST) s.over = 'win';
+    else { s.money += 30 + 8 * s.week; s.week++; s.events.push({ kind: 'clear' }); }
+  }
+}
+</script>
+
+<script>
+// 직접 그린 그림 (그라디언트 정의는 문서에 한 번만)
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="skin" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffe3c8"/><stop offset=".7" stop-color="#eab68c"/><stop offset="1" stop-color="#c4875f"/></radialGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b4a35"/><stop offset="1" stop-color="#1d120c"/></linearGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9ced8"/></linearGradient>
+  <linearGradient id="kraft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c48c"/><stop offset="1" stop-color="#a97c42"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9edf2"/><stop offset=".45" stop-color="#8d96a3"/><stop offset="1" stop-color="#3d434d"/></linearGradient>
+</defs></svg>`);
+const svg = body => `<svg class="art" viewBox="0 0 40 40" aria-hidden="true">${body}</svg>`;
+// mood 0 긴장 · 1 집중 · 2 여유 · 3 느긋 (승진할수록 한 단계씩 올라간다)
+const LOOK = {
+  intern: { mood: 0, suit: ['#e0b25a', '#8a6420'], hair: 'M23 33C19 12 31 6 41 7s21 6 17 27c-1-9-4-12-6-15-6 6-17 7-25 5-2 2-3 5-4 9z' },
+  senior: { mood: 1, suit: ['#3567ad', '#152f55'], tie: '#9c2630', hair: 'M23 33C20 13 30 5 43 6s19 10 14 27c-1-8-2-12-5-17-9 3-17 1-21-4-4 5-7 11-8 21z' },
+  chief:  { mood: 2, suit: ['#5a606d', '#242830'], tie: '#2f4a7a', glasses: true, hair: 'M23 35c-3-13 1-22 9-24-3 5-4 9-5 13l-1 11zM57 35c3-13-1-22-9-24 3 5 4 9 5 13l1 11zM30 13q10-6 20 0-10-2-20 0z' },
+  lead:   { mood: 3, suit: ['#6d3a8c', '#2e1540'], long: true, hair: 'M18 52C13 20 25 5 40 5s27 15 22 47q-5-6-5-22-10-2-18-12-6 10-15 11-1 14-6 23z' },
+};
+const FACE = [ // 눈썹, 눈, 입, 덧붙임
+  { brow: 'M28 29q5-4 9-3M52 29q-5-4-9-3', open: 3.1, mouth: '<ellipse cx="40" cy="49" rx="3.4" ry="2.6" fill="#5a1f1c"/>',
+    more: '<path d="M59 24q5 7 0 10-5-3 0-10z" fill="#8fd4ff" stroke="#3a86b5" stroke-width=".6"/>' },
+  { brow: 'M28 28l9 1.5M52 28l-9 1.5', open: 2.3, mouth: '<path d="M35 49h10" stroke="#8c3f3a" stroke-width="1.8" stroke-linecap="round"/>', more: '' },
+  { brow: 'M28 28q5-3 9-1M52 28q-5-3-9-1', open: 1.5, mouth: '<path d="M34 47q6 6 12 0" stroke="#8c3f3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>', more: '' },
+  { brow: 'M28 27q5-4 9-1M52 27q-5-4-9-1', open: 0, mouth: '<path d="M32 46q8 11 16 0z" fill="#7a2a26"/><path d="M34 47h12l-2 2.500h-8z" fill="#fff"/>', more: '' },
+];
+function portrait(type, level = 1) {
+  const L = LOOK[type], mood = Math.min(3, L.mood + level - 1), f = FACE[mood];
+  const id = 'suit-' + type;
+  const eye = x => f.open
+    ? `<ellipse cx="${x}" cy="34" rx="3.6" ry="${f.open}" fill="#fff"/><circle cx="${x}" cy="34" r="${Math.min(2, f.open)}" fill="#4a2c18"/><circle cx="${x}" cy="34" r="${Math.min(1, f.open)}" fill="#120a05"/><circle cx="${x + .7}" cy="33.3" r=".6" fill="#fff"/><path d="M${x - 4} ${34 - f.open * .6}q4-${f.open} 8 0" stroke="#5a3624" stroke-width="1" fill="none"/>`
+    : `<path d="M${x - 4} 35q4-5 8 0" stroke="#3a2012" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  const torso = 'M9 80c1-15 8-21 19-24l12 4 12-4c11 3 18 9 19 24z';
+  return `<svg class="art" viewBox="0 0 80 80" aria-hidden="true">
+    <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${L.suit[0]}"/><stop offset="1" stop-color="${L.suit[1]}"/></linearGradient>
+    ${level === 3 ? '<circle cx="40" cy="36" r="34" fill="#ffd35a" opacity=".45"/>' : ''}
+    ${L.long ? '<path d="M19 26q-8 26 2 34h38q10-8 2-34z" fill="url(#hair)"/>' : ''}
+    <path d="${torso}" fill="url(#${id})"/>
+    <path d="M33 45h14v13q-7 8-14 0z" fill="#d29a72"/><path d="M33 47q7 8 14 0v5q-7 6-14 0z" fill="#8a5433" opacity=".35"/>
+    <path d="M28 56l12 8-7 10zM52 56l-12 8 7 10z" fill="#f6f7fa"/>
+    ${L.tie ? `<path d="M37.5 63h5l2.500 12-5 5-5-5z" fill="${L.tie}"/>` : ''}
+    <path d="M28 56q-2 14 10 24M52 56q2 14-10 24" stroke="#0005" stroke-width="1.4" fill="none"/>
+    <ellipse cx="22.500" cy="35" rx="3.6" ry="5.500" fill="#dba27a"/><ellipse cx="57.500" cy="35" rx="3.6" ry="5.500" fill="#dba27a"/>
+    <path d="M23 29c0-15 8-20 17-20s17 5 17 20c0 17-9 29-17 29S23 46 23 29z" fill="url(#skin)"/>
+    <ellipse cx="29" cy="42" rx="4" ry="2.500" fill="#e0685c" opacity="${mood ? .22 : .4}"/><ellipse cx="51" cy="42" rx="4" ry="2.500" fill="#e0685c" opacity="${mood ? .22 : .4}"/>
+    <path d="${f.brow}" stroke="#3d2517" stroke-width="2" fill="none" stroke-linecap="round"/>
+    ${eye(32.500)}${eye(47.500)}
+    <path d="M40 34q-1 7-3 9q3 2 6 0" stroke="#a96f4c" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    ${f.mouth}
+    <path d="${L.hair}" fill="url(#hair)"/><path d="M31 13q8-5 17-1M29 17q7-6 14-5" stroke="#b08a6c" stroke-width=".7" fill="none" opacity=".6"/>
+    ${L.glasses ? '<g fill="#cfe4ff22" stroke="#20222a" stroke-width="1.3"><rect x="26.500" y="30" width="12" height="8.500" rx="2.500"/><rect x="41.500" y="30" width="12" height="8.500" rx="2.500"/><path d="M38.500 33h3M26.500 33l-4-1M53.500 33l4-1"/></g>' : ''}
+    ${f.more}
+    ${mood >= 3 ? '<g transform="translate(55 57)"><path d="M0 0h15v14q-7.500 5-15 0z" fill="url(#paper)"/><path d="M15 3q8 4 0 8" stroke="#dde" stroke-width="2.500" fill="none"/><path d="M5-3q-3-4 0-8M10-3q-3-4 0-8" stroke="#fffc" stroke-width="1.2" fill="none"/></g>' : ''}
+  </svg>`;
+}
+const ART = {
+  intern: portrait('intern'), senior: portrait('senior'), chief: portrait('chief'), lead: portrait('lead'),
+  coffee: svg('<rect x="7" y="4" width="26" height="35" rx="3" fill="url(#steel)"/><rect x="10" y="7" width="20" height="9" rx="1.500" fill="#14171c"/><path d="M12 9.500h9" stroke="#59e0ff" stroke-width="1.200"/><circle cx="26" cy="12" r="2" fill="#d33"/><rect x="11" y="19" width="18" height="17" fill="#22252b"/><path d="M18 19h4v4h-4z" fill="url(#steel)"/><path d="M14.500 27h11v6q-5.500 5-11 0z" fill="url(#paper)"/><ellipse cx="20" cy="27" rx="5.500" ry="1.300" fill="#4a2a14"/><path d="M18 25q-3-3 0-5M22 25q-2-3 1-5" stroke="#fff9" fill="none"/>'),
+};
+const MOB = {
+  mail: svg('<rect x="3" y="10" width="34" height="23" rx="2" fill="url(#paper)" stroke="#7b8496" stroke-width=".8"/><path d="M3 33l13-12M37 33L24 21" stroke="#98a0b0" fill="none"/><path d="M3 11l17 13 17-13z" fill="#e3e7ee" stroke="#7b8496" stroke-width=".8"/><circle cx="33" cy="11" r="6" fill="#d9303e"/><text x="33" y="14" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">1</text>'),
+  report: svg('<path d="M9 7h24v31H9z" fill="#aab2c0" transform="rotate(6 20 20)"/><path d="M7 4h24v32H7z" fill="#d8dde6" transform="rotate(-4 20 20)"/><path d="M8 3h18l7 7v27H8z" fill="url(#paper)" stroke="#7b8496" stroke-width=".7"/><path d="M26 3v7h7" fill="#c3c9d4"/><path d="M11 8h11M11 12h19M11 15h19M11 18h14" stroke="#77809a" stroke-width=".9"/><path d="M12 33V26M17 33V22M22 33V28M27 33V24" stroke="#2f6fd0" stroke-width="3"/>'),
+  meeting: svg('<rect x="4" y="6" width="32" height="31" rx="3" fill="url(#paper)" stroke="#566" stroke-width=".8"/><path d="M4 15V9q0-3 3-3h26q3 0 3 3v6z" fill="#b3262e"/><path d="M11 3v7M29 3v7" stroke="url(#steel)" stroke-width="3" stroke-linecap="round"/><g fill="#8a93a6"><path d="M8 19h5v4H8zM15 19h5v4h-5zM22 19h5v4h-5zM29 19h4v4h-4zM8 25h5v4H8zM22 25h5v4h-5zM29 25h4v4h-4zM8 31h5v3H8z"/></g><circle cx="17.500" cy="27" r="4.500" fill="none" stroke="#d9303e" stroke-width="1.600"/>'),
+  urgent: svg('<path d="M20 0q5 8 11 10 1-4 0-6 10 10 8 22-3 14-19 14T1 27q0-10 8-17 0 5 2 7 8-6 9-17z" fill="#ff5a1f" opacity=".92"/><path d="M20 8q13 11 10 22-3 8-10 8t-10-8q-3-9 10-22z" fill="#ffc53d"/><path d="M7 20h9l3 3h14v15H7z" fill="url(#kraft)" stroke="#6b4a1f" stroke-width=".8"/><rect x="11" y="27" width="18" height="7" fill="#b3141c"/><text x="20" y="32.500" font-size="6" font-weight="900" text-anchor="middle" fill="#fff">긴급</text>'),
+};
+const PLANT = svg('<g fill="#2f6b32"><path d="M20 27q-15-1-15-15 13 2 15 15z"/><path d="M20 27q15-3 13-18-13 4-13 18z"/></g><path d="M20 27q-8-12 0-25 9 13 0 25z" fill="#4f9a4a"/><path d="M20 27V6M20 27Q16 18 9 15M20 27q4-9 10-13" stroke="#a9d68f" stroke-width=".6" fill="none"/><path d="M11 26h18l-3 13H14z" fill="#8f4a2c"/><path d="M11 26h18l-3 13H14z" fill="url(#shade)"/><rect x="10" y="25" width="20" height="3" rx="1" fill="#b3613b"/>');
+
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spray(cls, x, y, n, far, ms) {
+  if (calm()) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = far * (.4 + Math.random() * .6);
+    fade(el(cls, '', x, y), [{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 20}px) rotate(300deg)`, opacity: 1, offset: .6 },
+      { transform: `translate(${Math.cos(a) * d * 1.3}px,${Math.sin(a) * d + 30}px) rotate(600deg)`, opacity: 0 }], ms);
+  }
+}
+let audio, muted = false, lastShot = 0;
+// [주파수, 시작(초), 길이(초), 파형, 음량]
+const SOUNDS = {
+  shot:    [[520, 0, .05, 'triangle', .05]],
+  done:    [[988, 0, .08, 'square', .06], [1319, .07, .18, 'square', .06]],
+  leak:    [[160, 0, .25, 'sawtooth', .14], [110, .18, .35, 'sawtooth', .14]],
+  hire:    [[330, 0, .06, 'sine', .2], [494, .05, .1, 'sine', .2]],
+  promote: [[523, 0, .1, 'triangle', .18], [659, .09, .1, 'triangle', .18], [784, .18, .1, 'triangle', .18], [1047, .27, .25, 'triangle', .18]],
+  deny:    [[140, 0, .15, 'square', .07]],
+  start:   [[392, 0, .12, 'triangle', .18], [587, .12, .2, 'triangle', .18]],
+  urgent:  [[740, 0, .18, 'sawtooth', .1], [554, .18, .18, 'sawtooth', .1], [740, .36, .18, 'sawtooth', .1], [554, .54, .25, 'sawtooth', .1]],
+  clear:   [[659, 0, .1, 'triangle', .18], [784, .1, .1, 'triangle', .18], [1047, .2, .3, 'triangle', .18]],
+  lose:    [[392, 0, .3, 'sawtooth', .1], [311, .3, .3, 'sawtooth', .1], [233, .6, .7, 'sawtooth', .1]],
+};
+function play(name) {
+  if (muted || boss) return;
+  if (name === 'shot') { if (performance.now() - lastShot < 90) return; lastShot = performance.now(); }
+  audio ||= new AudioContext();
+  audio.resume();
+  for (const [freq, at, len, type, vol] of SOUNDS[name]) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    o.connect(g).connect(audio.destination);
+    o.start(t); o.stop(t + len);
+  }
+}
+function toggleSound() {
+  muted = !muted;
+  $('sound').setAttribute('aria-pressed', !muted);
+  $('sound').firstChild.textContent = muted ? '🔇' : '🔊';
+}
+
+function burst(x, y) {
+  if (calm()) return;
+  fade(el('flash', '', x, y), [{ transform: 'translate(-50%,-50%) scale(.5)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(2.6)', opacity: 0 }], 350);
+  spray('scrap', x, y, 10, 55, 750);
+  spray('coin', x, y, 6, 45, 850);
+}
+function announce(text) {
+  $('title').textContent = text;
+  $('title').animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.1)', offset: .15 },
+    { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0 }], 1600);
+}
+
+const $ = id => document.getElementById(id);
+const BOSS_TITLE = '2027겨울캠프_시간표_A안B안_통합';
+(function buildBoss() {
+  const G1 = ['grp', 'Pattern Speaking<br>(G1)'], G2 = ['grp', 'Pattern Speaking<br>(G2)'], HW = ['hw', '숙제 (H1)'],
+        D1 = ['grp', 'Debate (G1)'], D2 = ['grp', 'Debate (G2)'], V1 = ['grp', 'Vocabulary (G1)'], V2 = ['grp', 'Vocabulary (G2)'],
+        T1 = ['grp', 'Topic Speaking<br>(G1)'], T2 = ['grp', 'Topic Speaking<br>(G2)'], MATH = ['hw', '수학 자습'],
+        SP = ['one', '1:1 Speaking'], NF = ['one', '1:1 Nonfiction'], WR = ['one', '1:1 Writing'],
+        SR = ['one', '1:1 Story Reading'], GR = ['one', '1:1 Grammar'];
+  const rows = [
+    ['08:00–08:30', '0교시', '복습 테스트'],
+    ['08:30–09:15', '1교시', SP, SP, SP, G1, G2, HW],
+    ['09:20–10:05', '2교시', NF, NF, NF, D1, HW, G2],
+    ['10:10–10:55', '3교시', WR, WR, WR, HW, D2, D1],
+    ['11:00–11:45', '4교시', SR, SR, SR, V1, V2, MATH],
+    ['11:50–12:35', '5교시', GR, GR, GR, MATH, MATH, V2],
+    ['12:35–13:35', '', '점심·휴식'],
+    ['13:35–14:20', '6교시', G1, G2, HW, SP, SP, SP],
+    ['14:25–15:10', '7교시', T1, HW, G2, NF, NF, NF],
+    ['15:10–15:30', '', '휴식'],
+    ['15:30–16:15', '8교시', HW, T2, T1, WR, WR, WR],
+    ['16:20–17:05', '9교시', V1, V2, MATH, SR, SR, SR],
+  ];
+  const groups = ['A', 'B', 'C', 'D', 'E', 'F'], levels = ['저학년 기초', '저학년 중급', '고학년 기초', '고학년 중급', '고학년 중상', '고학년 상급'];
+  const tints = ['#fde4ec', '#fde3d6', '#fff1cc', '#e2f0da', '#dbeaf6', '#e6e0ee'];
+  const sur = '김이박최정강';
+  let n = 0;
+  const tr = (cells, cls = '') => `<tr class="${cls}"><th>${++n}</th>${cells}</tr>`;
+  const body =
+    tr('<td class="h1" colspan="8">2027 1월 캠프 시간표 한눈에 보기 (월–금)</td>') +
+    tr('<td class="sub" colspan="8">A·B·C 오전 / D·E·F 오후 1:1 · 원어민 강사 1:1, 그룹, 숙제반 운영</td>') +
+    tr('<td colspan="8"></td>') +
+    tr('<td class="navy" rowspan="3">시간</td><td class="navy" rowspan="3">교시</td>' + groups.map(g => `<td class="navy">Group ${g}</td>`).join('')) +
+    tr(levels.map(l => `<td class="blue2">${l}</td>`).join('')) +
+    tr(tints.map((c, i) => `<td style="background:${c}">${sur[i]}○○, ${sur[(i + 2) % 6]}○○<br>${sur[(i + 4) % 6]}○○</td>`).join('')) +
+    rows.map(([time, period, ...list]) => typeof list[0] === 'string'
+      ? tr(`<td class="rest">${time}</td><td class="rest"><b>${period}</b></td><td class="rest" colspan="6">${list[0]}</td>`)
+      : tr(`<td>${time}</td><td><b>${period}</b></td>` + list.map(([c, t]) => `<td class="${c}">${t}</td>`).join(''), 'lesson')).join('');
+  $('boss').innerHTML = `
+    <div class="top"><span class="logo">▦</span><div><div class="name">${BOSS_TITLE}<small>.XLSX</small></div>
+      <div class="menu">파일 수정 보기 삽입 서식 데이터 도구 도움말</div></div><span class="share">공유</span></div>
+    <div class="tool">🔍   ↶   ↷   🖨     100% ▾   |   ₩   %   .0   .00   123   |   Arial ▾   |   −  10  +   |   <b>B</b>   <i>I</i>   <s>S</s>   <u>A</u>   ⋮</div>
+    <div class="fbar">A1        ▾   |   <i>fx</i>   |   2027 1월 캠프 시간표 한눈에 보기 (월–금)</div>
+    <div class="scroll"><table>
+      <colgroup><col style="width:46px"><col style="width:94px"><col style="width:58px"><col span="6"></colgroup>
+      <tr><th></th>${[...'ABCDEFGH'].map(c => `<th>${c}</th>`).join('')}</tr>${body}</table></div>
+    <div class="btabs"><span>한눈에 보기 (B안·최종)</span><span>근무일정표 (안)</span><span>B_확정시간표</span><span>B_교시별 강사 수</span><span>B_반 편성</span><span>B_학생별 시간표</span></div>`;
+})();
+const COL = 'ABCDEFGHIJKL';
+let s = newGame(), tool = 'intern', boss = false, last = 0, hover = null, note = '';
+const cells = [], cards = new Map();
+
+const TOOLS = [...Object.keys(STAFF), 'promote', 'fire'];
+for (const [i, key] of TOOLS.entries()) {
+  const t = STAFF[key] || (key === 'promote' ? { icon: '⬆️', name: '승진', tip: '처리량 1.7배 (최대 Lv.3)' }
+                                              : { icon: '🏖️', name: '휴가 보내기', tip: '채용비 절반 환급' });
+  const b = document.createElement('button');
+  b.className = 'rb'; b.dataset.tool = key; b.title = `${i + 1}. ${t.tip}`;
+  b.innerHTML = `${ART[key] || `<i>${t.icon}</i>`}${t.name}<em>${t.cost ? t.cost + '만' : '&nbsp;'}</em>`;
+  b.onclick = () => pickTool(key);
+  $('tools').append(b);
+}
+function pickTool(key) {
+  tool = key;
+  for (const b of $('tools').children) b.setAttribute('aria-pressed', b.dataset.tool === key);
+}
+for (const c of COL) $('cols').append(Object.assign(document.createElement('span'), { textContent: c }));
+for (let r = 0; r < ROWS; r++) {
+  $('rows').append(Object.assign(document.createElement('span'), { textContent: r + 1 }));
+  for (let c = 0; c < COLS; c++) {
+    const b = document.createElement('button');
+    if ((r + c) % 2) b.className = 'alt';
+    b.onclick = () => {
+      const p = s.staff[r + ',' + c];
+      const ok = act(s, r, c, tool);
+      play(ok ? (tool === 'promote' ? 'promote' : 'hire') : 'deny');
+      note = ok ? '' :
+        onPath(s, r, c) ? '업무가 지나는 길에는 앉을 수 없습니다.' :
+        s.over ? '' : tool === 'fire' || (tool === 'promote' && !p) ? '직원이 있는 칸을 고르세요.' :
+        tool === 'promote' && (p.level >= 3 || p.type === 'coffee') ? '더 승진할 수 없습니다.' :
+        p && tool !== 'promote' ? '이미 자리가 찼습니다.' : '예산이 부족합니다.';
+      render();
+    };
+    b.onpointerenter = b.onfocus = () => { hover = [r, c]; };
+    b.onpointerleave = b.onblur = () => { hover = null; };
+    $('grid').append(b);
+    cells.push(b);
+  }
+}
+
+function el(cls, text, x, y) {
+  const e = document.createElement('div');
+  e.className = cls; e.textContent = text;
+  place(e, x, y);
+  $('layer').append(e);
+  return e;
+}
+function place(e, x, y) { e.style.left = x * 100 / COLS + '%'; e.style.top = y * 100 / ROWS + '%'; }
+function fade(e, frames, ms) { e.animate(frames, { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = () => e.remove(); }
+function playEvents() {
+  for (const v of s.events.splice(0)) {
+    if (v.kind === 'shot') {
+      play('shot');
+      const cell = cells[v.row * COLS + v.col];
+      cell.classList.remove('act'); void cell.offsetWidth; cell.classList.add('act');
+      const at = (x, y) => ({ left: x * 100 / COLS + '%', top: y * 100 / ROWS + '%' });
+      if (!calm()) fade(el('flash', '', v.col + .5, v.row + .5), [{ opacity: .9 }, { opacity: 0 }], 180);
+      fade(el('shot', v.icon, v.col + .5, v.row + .5), [{ ...at(v.col + .5, v.row + .5), transform: 'translate(-50%,-50%) rotate(0deg) scale(1.4)' }, { ...at(v.x, v.y), transform: 'translate(-50%,-50%) rotate(360deg) scale(.9)' }], 230);
+    } else if (v.kind === 'hit') {
+      fade(el('pop', '-' + v.dmg, v.x, v.y), [{ opacity: 1, marginTop: '-8px' }, { opacity: 0, marginTop: '-32px' }], 600);
+    } else if (v.kind === 'done') {
+      play('done');
+      burst(v.x, v.y);
+      fade(el('pop money', `✔ 결재 +${v.pay}만`, v.x, v.y), [{ opacity: 1, marginTop: '6px' }, { opacity: 0, marginTop: '-24px' }], 900);
+    } else if (v.kind === 'leak') {
+      play('leak');
+      fade(el('pop bad', `⚠ 마감 초과! 평판 -${v.damage}`, COLS - 1.5, v.y), [{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], 1400);
+      $('board').classList.remove('hurt'); void $('board').offsetWidth; $('board').classList.add('hurt');
+    } else { note = `${s.week - 1}주차 마감 성공! 보너스를 받았습니다.`; announce('🎉 마감 성공!'); play('clear'); }
+  }
+}
+
+// 길 칸의 화살표와 입구·출구 표시
+const pathMarks = () => new Map(s.path.map(([x, y], i) => {
+  const n = s.path[i + 1];
+  return [y * COLS + x, i === 0 ? '<b>수신함▶</b>' : !n ? '<b>🏢 마감</b>' :
+    n[0] > x ? '›' : n[0] < x ? '‹' : n[1] > y ? '⌄' : '⌃'];
+}));
+const range = document.createElement('div');
+range.className = 'range';
+function showRange() {
+  const p = hover && s.staff[hover[0] + ',' + hover[1]];
+  const type = p ? p.type : STAFF[tool] && hover && !onPath(s, ...hover) ? tool : null;
+  const r = type && STAFF[type].range;
+  range.hidden = !r;
+  if (!r) return;
+  place(range, hover[1] + .5, hover[0] + .5);
+  range.style.width = 2 * r * 100 / COLS + '%'; range.style.height = 2 * r * 100 / ROWS + '%';
+  if (!range.isConnected) $('layer').append(range);
+}
+
+const set = (e, text) => { if (e.textContent !== text) e.textContent = text; };
+const html = (e, h) => { if (e.dataset.h !== h) e.innerHTML = e.dataset.h = h; };
+function render() {
+  if (boss) return;
+  const marks = pathMarks();
+  cells.forEach((b, i) => {
+    const r = Math.floor(i / COLS), c = i % COLS, p = s.staff[r + ',' + c];
+    let h = '', label = '빈 셀';
+    if (marks.has(i)) { h = marks.get(i); label = '업무가 지나는 길'; }
+    else if (p) {
+      const t = STAFF[p.type];
+      h = `${LOOK[p.type] ? portrait(p.type, p.level) : ART[p.type]}<span>${t.name}${p.level > 1 ? ' ' + '★'.repeat(p.level - 1) : ''}</span>`;
+      label = `${t.name} Lv.${p.level}`;
+    }
+    else if ((i * 7 + 3) % 17 === 0) h = PLANT;
+    html(b, h);
+    b.classList.toggle('path', marks.has(i));
+    b.classList.toggle('staff', !!p);
+    b.classList.toggle('boost', !!p && !!STAFF[p.type].dmg && boosted(s, p));
+    b.setAttribute('aria-label', `${COL[c]}${r + 1} ${label}`);
+  });
+
+  showRange();
+  const live = new Set();
+  for (const w of s.work) {
+    live.add(w.id);
+    let e = cards.get(w.id);
+    if (!e) {
+      e = el('work ' + w.type, '', 0, 0);
+      e.innerHTML = `<div class="mob" title="${WORK[w.type].name}">${MOB[w.type]}<div class="hp"><u></u></div><span></span></div>`;
+      cards.set(w.id, e);
+    }
+    place(e, w.x, w.y);
+    e.classList.toggle('slow', w.slow > 0);
+    set(e.querySelector('span'), String(Math.max(0, Math.ceil(w.hp))));
+    e.querySelector('u').style.width = Math.max(0, w.hp / w.max * 100) + '%';
+  }
+  for (const [id, e] of cards) if (!live.has(id)) { e.remove(); cards.delete(id); }
+
+  const next = wave(s.week);
+  const preview = Object.entries(WORK).map(([k, v]) => [v, next.filter(t => t === k).length])
+    .filter(x => x[1]).map(([v, n]) => `${v.name} ${n}`).join(', ');
+  set($('fx'), `=업무분장(예산:${s.money}만, 평판:${s.rep}/5, ${s.week}/${LAST}주차)  ${note}`);
+  if (hover) set($('name'), COL[hover[1]] + (hover[0] + 1));
+  set($('status'), `${s.running ? '업무 처리 중' : '준비'}　💰 ${s.money}만　❤ ${s.rep}　처리 ${s.done}건　이번 주: ${preview}`);
+  set($('start').lastChild, s.running ? '진행 중' : `${s.week}주차 시작`);
+  $('start').disabled = s.running || !!s.over || picking;
+
+  drawBanner();
+}
+
+// 지도 모양 미리보기
+const preview = i => `<svg viewBox="0 0 12 8"><polyline points="${MAPS[i].points.map(([x, y]) => `${x + .5},${y + .5}`).join(' ')}"
+  fill="none" stroke="#d9a94f" stroke-width=".8" stroke-linejoin="round"/></svg>`;
+let picking = true;
+function drawBanner() {
+  const banner = $('banner');
+  banner.hidden = !(picking || s.over);
+  if (banner.hidden) return;
+  if (picking) return html(banner, '<b>몇 단계를 할까요?</b><br>업무가 길을 따라옵니다. 직원을 길 옆에 배치하세요. 10주를 버티면 승리, 평판은 5.<div class="stages">' +
+    MAPS.map((m, i) => `<button data-map="${i}">${preview(i)}${m.name}</button>`).join('') + '</div>');
+  const next = s.over === 'win' && s.map + 1 < MAPS.length ? `<button data-map="${s.map + 1}">다음 단계</button>` : '';
+  html(banner, (s.over === 'win' ? `<b>🎉 ${MAPS[s.map].name} 완주!</b><br>처리 ${s.done}건 · 남은 평판 ${s.rep}`
+    : `<b>📦 책상을 비워주세요</b><br>${s.week}주차 · 처리 ${s.done}건`) +
+    `<br>${next}<button data-map="${s.map}">다시 도전</button><button data-pick>단계 선택</button>`);
+}
+$('banner').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if ('pick' in b.dataset) { restart(); picking = true; render(); }
+  else restart(+b.dataset.map);
+};
+
+function restart(map = s.map) {
+  s = newGame(map); hover = null; picking = false;
+  for (const [i, b] of [...$('maps').children].entries()) b.setAttribute('aria-pressed', i === map); note = ''; $('layer').textContent = ''; cards.clear(); render();
+}
+let armed = 0, armedMap = -1;
+for (const [i, m] of MAPS.entries()) {
+  const b = Object.assign(document.createElement('button'), { textContent: m.name });
+  b.setAttribute('aria-pressed', i === 0);
+  b.onclick = () => {
+    if (i === s.map && !picking) return;
+    const untouched = s.over || picking || (s.week === 1 && !s.running && !Object.keys(s.staff).length);
+    if (!untouched && armedMap !== i) {
+      armedMap = i; note = '한 번 더 누르면 지금 게임을 버리고 지도를 바꿉니다.';
+      setTimeout(() => armedMap = -1, 3000);
+      return;
+    }
+    armedMap = -1; restart(i);
+  };
+  $('maps').append(b);
+}
+$('again').onclick = () => {
+  const label = $('again').lastChild;
+  clearTimeout(armed);
+  if (!s.over && label.textContent === '새 게임') {
+    label.textContent = '한 번 더!';
+    armed = setTimeout(() => label.textContent = '새 게임', 3000);
+    return;
+  }
+  label.textContent = '새 게임';
+  restart(); picking = true; render();
+};
+$('sound').onclick = toggleSound;
+$('start').onclick = () => { note = ''; startWeek(s); play(wave(s.week).includes('urgent') ? 'urgent' : 'start'); if (wave(s.week).includes('urgent') && !calm()) { $('board').classList.remove('quake'); void $('board').offsetWidth; $('board').classList.add('quake'); } announce(wave(s.week).includes('urgent') ? '🔥 긴급건 발생!' : `${s.week}주차 시작!`); render(); };
+$('fast').onclick = () => $('fast').setAttribute('aria-pressed', $('fast').getAttribute('aria-pressed') !== 'true');
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    boss = !boss;
+    $('boss').hidden = !boss;
+    document.title = boss ? BOSS_TITLE + '.xlsx - Google Sheets' : '주간_업무분장표 - Excel';
+    render();
+  } else if (!boss && e.code === 'KeyM') toggleSound();
+  else if (!boss && TOOLS[e.key - 1]) pickTool(TOOLS[e.key - 1]);
+});
+
+function frame(t) {
+  let dt = Math.min((t - last) / 1000, .1); last = t;
+  if ($('fast').getAttribute('aria-pressed') === 'true') dt *= 2;
+  if (!boss) { const was = s.over; step(s, dt); playEvents(); if (!was && s.over) play(s.over === 'win' ? 'clear' : 'lose'); } // 숨기면 시간이 멈춘다
+  render();
+  requestAnimationFrame(frame);
+}
+pickTool('intern');
+render();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
