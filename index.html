@@ -166,6 +166,9 @@
   .stages small{display:block;color:#777} .stages .done{color:#c8102e;font-weight:700}
   .paper.order p{font-size:14px;text-align:center;line-height:2;margin-top:18px}
   .paper.order .stamp{width:54px;height:54px;font-size:13px}
+  .levels{display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0 2px;font-weight:700}
+  #banner .levels button{margin:0;min-height:36px;padding:4px 14px;border:1px solid #56657a;border-radius:4px;background:#eef2f7;color:#222}
+  #banner .levels button[aria-pressed=true]{background:#107c41;border-color:#107c41;color:#fff}
   .tower{width:340px;max-width:100%;margin:8px auto 0;border:3px solid #56657a;border-radius:8px 8px 0 0;background:#56657a;display:flex;flex-direction:column-reverse;gap:3px}
   .tower::after{content:'▲ 우리 회사';color:#fff;font-size:11px;font-weight:700;padding:1px}
   #banner .tower button{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;margin:0;padding:4px 8px;border:0;border-radius:2px;background:#eef2f7;color:#222;text-align:left;line-height:1.3}
@@ -252,7 +255,9 @@ function pos(path, d) {
   return [a[0] + (b[0] - a[0]) * f + .5, a[1] + (b[1] - a[1]) * f + .5];
 }
 
-const newGame = (map = 0) => ({ map, path: route(map), money: 230, rep: 5, week: 1, staff: {}, work: [],
+// 난이도: [이름, 업무량 배율, 주차마다 늘어나는 배율]
+const LEVELS = [['쉬움', .57, 1.16], ['보통', .66, 1.19], ['어려움', 1, 1.26]];
+const newGame = (map = 0, ease = LEVELS[2]) => ({ map, ease, path: route(map), money: 230, rep: 5, week: 1, staff: {}, work: [],
   queue: [], timer: 0, running: false, over: '', done: 0, events: [], id: 0 });
 const promoteCost = p => Math.round(STAFF[p.type].cost * p.level);
 const power = p => STAFF[p.type].dmg * 1.7 ** (p.level - 1);
@@ -298,7 +303,7 @@ function step(s, dt) {
   if (!s.running) return;
   s.timer -= dt;
   if (s.queue.length && s.timer <= 0) {
-    const type = s.queue.shift(), hp = Math.round(WORK[type].hp * MAPS[s.map].hard * 1.26 ** (s.week - 1));
+    const type = s.queue.shift(), hp = Math.round(WORK[type].hp * MAPS[s.map].hard * s.ease[1] * s.ease[2] ** (s.week - 1));
     s.work.push({ id: ++s.id, type, d: 0, hp, max: hp, slow: 0 });
     s.timer = Math.max(.45, 1.5 - s.week * .11);
   }
@@ -549,7 +554,9 @@ const BOSS_TITLE = '2027겨울캠프_시간표_A안B안_통합';
     <div class="btabs"><span>한눈에 보기 (B안·최종)</span><span>근무일정표 (안)</span><span>B_확정시간표</span><span>B_교시별 강사 수</span><span>B_반 편성</span><span>B_학생별 시간표</span></div>`;
 })();
 const COL = 'ABCDEFGHIJKL';
-let s = newGame(), tool = 'intern', boss = false, last = 0, hover = null, note = '';
+let level = 1; // 기본은 보통
+try { const v = Number(localStorage.getItem('level') ?? 1); if (LEVELS[v]) level = v; } catch {}
+let s = newGame(0, LEVELS[level]), tool = 'intern', boss = false, last = 0, hover = null, note = '';
 const cells = [], cards = new Map();
 
 const TOOLS = [...Object.keys(STAFF), 'promote', 'fire'];
@@ -728,7 +735,8 @@ function drawBanner() {
     `<br>${next}<button data-map="${s.map}">다시 도전</button><button data-pick>단계 선택</button>`);
 }
 // 아래층이 1층
-const tower = () => '<div class="tower">' + MAPS.map((m, i) =>
+const levels = () => `<div class="levels">난이도 ${LEVELS.map(([n], i) => `<button data-level="${i}" aria-pressed="${i === level}">${n}</button>`).join('')}</div>`;
+const tower = () => (picking ? levels() : '') + '<div class="tower">' + MAPS.map((m, i) =>
   `<button data-map="${i}" class="${!picking && i === s.map ? 'here' : ''}">${preview(i)}<span>${m.name}<small>${PLACE[i]}</small></span>
    <em>${!picking && i === s.map ? '📍 현재 위치<br>' : ''}${cleared.has(i) ? '✔ 클리어' : ''}</em></button>`).join('') + '</div>';
 
@@ -771,7 +779,11 @@ $('banner').onclick = e => {
   if (!b) return;
   if ('closeinfo' in b.dataset) return toggleInfo();
   if ('close' in b.dataset) { report = null; render(); return; }
-  if ('pick' in b.dataset) { restart(); picking = true; render(); }
+  if ('level' in b.dataset) {
+    level = +b.dataset.level;
+    try { localStorage.setItem('level', level); } catch {}
+    restart(); picking = true; render();
+  } else if ('pick' in b.dataset) { restart(); picking = true; render(); }
   else if (info && !picking && +b.dataset.map === s.map) toggleInfo();
   else if (info && !picking && !s.over && (s.week > 1 || s.running || Object.keys(s.staff).length) && !b.dataset.armed) {
     b.dataset.armed = 1; b.querySelector('em').textContent = '한 번 더 누르면 이동';
@@ -779,7 +791,7 @@ $('banner').onclick = e => {
 };
 
 function restart(map = s.map) {
-  s = newGame(map); hover = null; picking = false; report = null; info = false;
+  s = newGame(map, LEVELS[level]); hover = null; picking = false; report = null; info = false;
   for (const [i, b] of [...$('maps').children].entries()) b.setAttribute('aria-pressed', i === map); note = ''; $('layer').textContent = ''; cards.clear(); render();
 }
 let armed = 0, armedMap = -1;
