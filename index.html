@@ -149,10 +149,10 @@
   .paper h3{margin:9px 0 0;font-size:13px;text-align:left}
   .paper p{margin:4px 0 0;text-align:left;font-size:12px}
   .stamp{display:inline-grid;place-content:center;width:34px;height:34px;border:2px solid #c8102e;border-radius:50%;color:#c8102e;font-size:11px;font-weight:700;transform:rotate(-12deg)}
-  /* 단계별 장소: 1 신입 사무실 · 2 카페 라운지 · 3 서버실 · 4 임원층 · 5 야경 펜트하우스 */
-  #board{--a:#b98a5a;--b:#a9784a;--c:#b08052;--d:#9f7044;--line:#8c6239;--p:#59616e;--q:#4b5260}
-  #board[data-t="1"]{--a:#d9c3a3;--b:#cfb48f;--c:#8fae9a;--d:#7f9f8a;--line:#a8957a;--p:#8a4f3d;--q:#723e30}
-  #board[data-t="2"]{--a:#27313f;--b:#1f2834;--c:#222c39;--d:#1a222d;--line:#38485c;--p:#0f6b73;--q:#0a5158}
+  /* 장소: 0 정문(보도블록) · 1 로비(대리석) · 2 사무실(원목) · 3 임원층 · 4 대표이사실(야경) */
+  #board{--a:#b9bdc2;--b:#a6abb1;--c:#7fae5c;--d:#6a9a4a;--line:#8d939a;--p:#8b5a48;--q:#6f4436}
+  #board[data-t="1"]{--a:#f1efe9;--b:#ddd9d0;--c:#d5d1c8;--d:#c3beb3;--line:#b3ada0;--p:#2f5f93;--q:#22486f}
+  #board[data-t="2"]{--a:#b98a5a;--b:#a9784a;--c:#b08052;--d:#9f7044;--line:#8c6239;--p:#59616e;--q:#4b5260}
   #board[data-t="3"]{--a:#e8e4dc;--b:#d6d0c4;--c:#cbc4b6;--d:#bdb5a5;--line:#a89f8e;--p:#8e1f2c;--q:#6d141f}
   #board[data-t="4"]{--a:#2a1f4a;--b:#1d1538;--c:#231a41;--d:#170f2e;--line:#4a3a78;--p:#8a6a1f;--q:#66490f}
   #board #grid button{background:var(--noise),linear-gradient(var(--a),var(--b))!important;border-color:var(--line)!important}
@@ -166,10 +166,22 @@
   .stages small{display:block;color:#777} .stages .done{color:#c8102e;font-weight:700}
   .paper.order p{font-size:14px;text-align:center;line-height:2;margin-top:18px}
   .paper.order .stamp{width:54px;height:54px;font-size:13px}
+  .tower{width:340px;max-width:100%;margin:8px auto 0;border:3px solid #56657a;border-radius:8px 8px 0 0;background:#56657a;display:flex;flex-direction:column-reverse;gap:3px}
+  .tower::after{content:'▲ 우리 회사';color:#fff;font-size:11px;font-weight:700;padding:1px}
+  #banner .tower button{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:8px;margin:0;padding:4px 8px;border:0;border-radius:2px;background:#eef2f7;color:#222;text-align:left;line-height:1.3}
+  #banner .tower button:hover{background:#d9ecdf}
+  #banner .tower button.here{background:#fff3c4;box-shadow:inset 4px 0 #e0a100}
+  .tower svg{width:54px;height:34px;background:#e4f1e0;border-radius:3px;display:block}
+  .tower small{display:block;color:#777} .tower em{font-style:normal;font-size:11px;font-weight:700;color:#107c41;text-align:right;white-space:nowrap}
+  .idcard{display:flex;gap:14px;align-items:center;text-align:left;margin:8px auto 0;padding:10px 14px;border:2px solid #243a5a;border-radius:10px;width:340px;max-width:100%}
+  .idcard svg{width:96px;height:96px;flex:none;background:linear-gradient(#dbeaf6,#fff);border:1px solid #aab;border-radius:6px}
+  .idcard b{font-size:20px!important;display:block}
+  .stats{width:340px;max-width:100%;margin:8px auto 0;border-collapse:collapse;font-size:12px} .stats th,.stats td{border:1px solid #bbb;padding:2px 8px} .stats th{background:#eef2f7;font-weight:700}
+  #chip{background:#fff;color:#0b5a30;font-weight:700;border-radius:14px;padding:3px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin:0 8px}
 </style>
 </head>
 <body>
-<div class="title"><span>▦ 주간_업무분장표.xlsx · 저장됨</span><span class="search">🔍 검색(Alt+Q)</span><span>— ▢ ✕</span></div>
+<div class="title"><span>▦ 주간_업무분장표.xlsx · 저장됨</span><button id="chip" title="내 상태창 열기 (I)"></button><span>— ▢ ✕</span></div>
 <div class="tabs"><span>파일</span><span class="on">홈</span><span>삽입</span><span>페이지 레이아웃</span><span>수식</span><span>데이터</span><span>검토</span><span>보기</span></div>
 <div class="ribbon" id="ribbon">
   <div class="group"><div id="tools"></div><small>인력 배치 (숫자키 1~9)</small></div>
@@ -177,6 +189,7 @@
     <button class="rb" id="start"><i>▶</i><span></span></button>
     <button class="rb" id="fast" aria-pressed="false"><i>⏩</i>2배속</button>
     <button class="rb" id="sound" aria-pressed="true"><i>🔊</i><span>소리 (M)</span></button>
+    <button class="rb" id="me"><i>👤</i><span>내 정보 (I)</span></button>
     <button class="rb" id="again"><i>↻</i><span>새 게임</span></button>
   </div><small>업무 진행</small></div>
 </div>
@@ -201,11 +214,11 @@
 const ROWS = 8, COLS = 12, LAST = 10;
 // 길은 꺾이는 지점 [열, 행] 목록
 const MAPS = [
-  { name: '1단계 · 신입', hard: .79,    points: [[0,1],[9,1],[9,4],[2,4],[2,6],[11,6]] },
-  { name: '2단계 · 대리', hard: .96,  points: [[0,6],[3,6],[3,1],[6,1],[6,6],[9,6],[9,1],[11,1]] },
-  { name: '3단계 · 과장', hard: .87,    points: [[0,4],[4,4],[4,1],[8,1],[8,6],[11,6]] },
-  { name: '4단계 · 부장', hard: .72,  points: [[0,2],[5,2],[5,5],[11,5]] },
-  { name: '5단계 · 임원', hard: .78,    points: [[0,3],[6,3],[6,4],[11,4]] },
+  { name: '1F 회사 정문', hard: 2.65,    points: [[0,1],[9,1],[9,4],[2,4],[2,6],[11,6]] },
+  { name: '1F 로비', hard: 2.55,  points: [[0,6],[3,6],[3,1],[6,1],[6,6],[9,6],[9,1],[11,1]] },
+  { name: '3F 사무실', hard: 2.25,    points: [[0,4],[4,4],[4,1],[8,1],[8,6],[11,6]] },
+  { name: '9F 임원층', hard: 1.95,  points: [[0,2],[5,2],[5,5],[11,5]] },
+  { name: '10F 대표이사실', hard: 1.8,    points: [[0,3],[6,3],[6,4],[11,4]] },
 ];
 const STAFF = {
   intern: { icon: '🐣', name: '사원', cost: 50,  dmg: 8,  rate: .8,  range: 1.6, shot: '📎', tip: '싸고 빠른 손' },
@@ -407,18 +420,24 @@ const PLANT = svg('<g fill="#2f6b32"><path d="M20 27q-15-1-15-15 13 2 15 15z"/><
 
 // 장소별 소품
 const DECO = [
+  svg('<ellipse cx="20" cy="37" rx="12" ry="3" fill="#0004"/><path d="M18 24h4v13h-4z" fill="#6b4626"/><circle cx="13" cy="19" r="9" fill="#3f7f3a"/><circle cx="27" cy="19" r="9" fill="#356e32"/><circle cx="20" cy="11" r="10" fill="#53994a"/><circle cx="17" cy="8" r="3" fill="#7bbd68"/>'),
+  svg('<ellipse cx="20" cy="35" rx="17" ry="3" fill="#0004"/><rect x="5" y="12" width="30" height="14" rx="5" fill="#7b2f36"/><rect x="2" y="21" width="36" height="12" rx="4" fill="#9a3b44"/><path d="M11 23h9v6h-9zM21 23h9v6h-9z" fill="#b95660"/><path d="M6 33v3M34 33v3" stroke="#333" stroke-width="3"/>'),
   PLANT,
-  svg('<ellipse cx="20" cy="36" rx="12" ry="3" fill="#0004"/><path d="M19 22h2v14h-2z" fill="url(#steel)"/><ellipse cx="20" cy="21" rx="15" ry="6" fill="url(#kraft)"/><path d="M15 12h9v7q-4.500 4-9 0z" fill="url(#paper)"/><path d="M24 14q6 1 0 5" stroke="#dde" stroke-width="2" fill="none"/><path d="M18 9q-3-3 0-6M22 9q-2-3 1-6" stroke="#fffa" fill="none"/>'),
-  svg('<rect x="9" y="3" width="22" height="35" rx="2" fill="#11151c" stroke="#56657a"/><g fill="#2b3442"><path d="M12 7h16v6H12zM12 16h16v6H12zM12 25h16v6H12z"/></g><g fill="#3dff8a"><circle cx="15" cy="10" r="1.200"/><circle cx="15" cy="19" r="1.200"/><circle cx="19" cy="28" r="1.200"/></g><g fill="#ffb020"><circle cx="19" cy="10" r="1.200"/><circle cx="15" cy="28" r="1.200"/></g>'),
   svg('<ellipse cx="20" cy="37" rx="11" ry="2.500" fill="#0004"/><path d="M11 6h18v8q0 10-9 11-9-1-9-11z" fill="#e8b020"/><path d="M11 9H5q0 9 8 10M29 9h6q0 9-8 10" stroke="#e8b020" stroke-width="2.500" fill="none"/><path d="M18 24h4v7h-4z" fill="#b58410"/><path d="M12 31h16v6H12z" fill="#4a2a14"/><path d="M15 8v9" stroke="#fff8" stroke-width="2"/>'),
   svg('<rect x="3" y="5" width="34" height="31" rx="2" fill="#0b1030" stroke="#c9a94a" stroke-width="1.500"/><circle cx="29" cy="12" r="3.500" fill="#fdf3c0"/><path d="M5 36V22h7v-6h6v12h5V19h7v8h5v9z" fill="#1d2756"/><g fill="#ffd96a"><path d="M7 25h2v2H7zM14 19h2v2h-2zM14 24h2v2h-2zM25 23h2v2h-2zM32 30h2v2h-2zM20 31h2v2h-2z"/></g>'),
 ];
-const PLACE = ['신입 사무실', '카페 라운지', '서버실', '임원층', '야경 펜트하우스'];
+const PLACE = ['가로수길 정문', '대리석 안내 데스크', '원목 바닥 업무 공간', '레드카펫 임원 복도', '야경이 보이는 집무실'];
 const TITLE = ['대리', '과장', '부장', '임원', '대표이사']; // 단계를 깨면 받는 직함
 
 // 깬 단계 기록 (저장을 못 쓰는 환경이면 이번 접속 동안만 기억)
 let cleared = new Set();
 try { cleared = new Set([].concat(JSON.parse(localStorage.getItem('cleared') || '[]')).filter(n => MAPS[n])); } catch {}
+let totalDone = 0;
+try { totalDone = Number(localStorage.getItem('totalDone')) || 0; } catch {}
+function countDone() {
+  totalDone++;
+  try { localStorage.setItem('totalDone', totalDone); } catch {}
+}
 function saveClear(map) {
   cleared.add(map);
   try { localStorage.setItem('cleared', JSON.stringify([...cleared])); } catch {}
@@ -594,6 +613,7 @@ function playEvents() {
       fade(el('pop', '-' + v.dmg, v.x, v.y), [{ opacity: 1, marginTop: '-8px' }, { opacity: 0, marginTop: '-32px' }], 600);
     } else if (v.kind === 'done') {
       play('done');
+      countDone();
       if (before) before.earned += v.pay;
       burst(v.x, v.y);
       fade(el('pop money', `✔ 결재 +${v.pay}만`, v.x, v.y), [{ opacity: 1, marginTop: '6px' }, { opacity: 0, marginTop: '-24px' }], 900);
@@ -611,7 +631,7 @@ function playEvents() {
 // 길 칸의 화살표와 입구·출구 표시
 const pathMarks = () => new Map(s.path.map(([x, y], i) => {
   const n = s.path[i + 1];
-  return [y * COLS + x, i === 0 ? '<b>수신함▶</b>' : !n ? '<b>🏢 마감</b>' :
+  return [y * COLS + x, i === 0 ? '<b>수신함▶</b>' : !n ? `<b>🚪 ${s.map < MAPS.length - 1 ? MAPS[s.map + 1].name.replace(/^\S+ /, '') : '대표석'}</b>` :
     n[0] > x ? '›' : n[0] < x ? '‹' : n[1] > y ? '⌄' : '⌃'];
 }));
 const range = document.createElement('div');
@@ -674,23 +694,24 @@ function render() {
   if (hover) set($('name'), COL[hover[1]] + (hover[0] + 1));
   set($('status'), `${s.running ? '업무 처리 중' : '준비'}　💰 ${s.money}만　❤ ${s.rep}　처리 ${s.done}건　이번 주: ${preview}`);
   set($('start').lastChild, s.running ? '진행 중' : `${s.week}주차 시작`);
-  $('start').disabled = s.running || !!s.over || picking;
+  $('start').disabled = s.running || !!s.over || picking || info;
 
+  set($('chip'), `👤 ${myTitle()} · 📍 ${picking ? '출근 전' : MAPS[s.map].name} · 내 상태창 ▾`);
   drawBanner();
 }
 
 // 지도 모양 미리보기
 const preview = i => `<svg viewBox="0 0 12 8"><polyline points="${MAPS[i].points.map(([x, y]) => `${x + .5},${y + .5}`).join(' ')}"
   fill="none" stroke="#d9a94f" stroke-width=".8" stroke-linejoin="round"/></svg>`;
-let picking = true, report = null, before = null; // report: 주간 결산 팝업
+let info = false, picking = true, report = null, before = null; // report: 주간 결산 팝업
 function drawBanner() {
   const banner = $('banner');
-  banner.hidden = !(picking || s.over || report);
-  banner.classList.toggle('paper', !picking && (s.over === 'win' || !!report && !s.over));
-  banner.classList.toggle('order', !picking && s.over === 'win');
+  banner.hidden = !(info || picking || s.over || report);
+  banner.classList.toggle('paper', !info && !picking && (s.over === 'win' || !!report && !s.over));
+  banner.classList.toggle('order', !info && !picking && s.over === 'win');
   if (banner.hidden) return;
-  if (picking) return html(banner, `<b>목표: 사원에서 대표이사까지</b><br>5개 부서를 모두 클리어하면 대표이사에 취임합니다. (현재 직급: ${myTitle()})${ladder()}<div class="stages">` +
-    MAPS.map((m, i) => `<button data-map="${i}">${preview(i)}${m.name}<small>${PLACE[i]}</small>${cleared.has(i) ? '<span class="done">✔ 클리어</span>' : ''}</button>`).join('') + '</div>');
+  if (info) return html(banner, infoCard());
+  if (picking) return html(banner, `<b>어디로 출근할까요?</b><br>다섯 층을 모두 클리어하면 대표이사에 취임합니다. (현재 직급: ${myTitle()})${ladder()}${tower()}`);
   if (report && !s.over) return html(banner, reportDoc());
   if (s.over === 'win') {
     const all = cleared.size === MAPS.length, rank = all ? '대표이사' : myTitle();
@@ -706,6 +727,25 @@ function drawBanner() {
     : `<b>📦 책상을 비워주세요</b><br>${s.week}주차 · 처리 ${s.done}건`) +
     `<br>${next}<button data-map="${s.map}">다시 도전</button><button data-pick>단계 선택</button>`);
 }
+// 아래층이 1층
+const tower = () => '<div class="tower">' + MAPS.map((m, i) =>
+  `<button data-map="${i}" class="${!picking && i === s.map ? 'here' : ''}">${preview(i)}<span>${m.name}<small>${PLACE[i]}</small></span>
+   <em>${!picking && i === s.map ? '📍 현재 위치<br>' : ''}${cleared.has(i) ? '✔ 클리어' : ''}</em></button>`).join('') + '</div>';
+
+// 사원증: 직급이 오를수록 표정이 여유로워진다
+const FACE_OF = [['intern', 1], ['senior', 1], ['chief', 1], ['lead', 1], ['lead', 2], ['ceo', 2]];
+function infoCard() {
+  const title = myTitle(), n = [...'x'.repeat(MAPS.length + 1)].findIndex((_, i) => ['사원', ...TITLE][i] === title);
+  const next = MAPS.findIndex((m, i) => !cleared.has(i));
+  return `<b>내 사원증</b>
+    <div class="idcard">${portrait(...FACE_OF[n])}<div>(주)우리회사<b>${title}</b>현재 위치: ${picking ? '출근 전' : MAPS[s.map].name}<br>클리어 ${cleared.size} / ${MAPS.length}층<br>누적 처리 업무 ${totalDone}건</div></div>
+    <table class="stats"><tr><th>이번 주차</th><td>${s.week} / ${LAST}</td><th>예산</th><td>${s.money}만</td></tr>
+      <tr><th>평판</th><td>${s.rep} / 5</td><th>배치 인력</th><td>${Object.keys(s.staff).length}명</td></tr>
+      <tr><th>다음 목표</th><td colspan="3">${next < 0 ? '대표이사 취임 완료' : MAPS[next].name + ' 클리어 → ' + TITLE[n] + ' 승진'}</td></tr></table>
+    ${ladder()}${tower()}<button data-closeinfo>닫기 (I)</button>`;
+}
+function toggleInfo() { info = !info; render(); }
+
 function reportDoc() {
   const r = report, won = n => n.toLocaleString() + '만원';
   const team = Object.entries(STAFF).map(([k, t]) => [t.name, Object.values(s.staff).filter(p => p.type === k).length])
@@ -729,13 +769,17 @@ function reportDoc() {
 $('banner').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if ('closeinfo' in b.dataset) return toggleInfo();
   if ('close' in b.dataset) { report = null; render(); return; }
   if ('pick' in b.dataset) { restart(); picking = true; render(); }
-  else restart(+b.dataset.map);
+  else if (info && !picking && +b.dataset.map === s.map) toggleInfo();
+  else if (info && !picking && !s.over && (s.week > 1 || s.running || Object.keys(s.staff).length) && !b.dataset.armed) {
+    b.dataset.armed = 1; b.querySelector('em').textContent = '한 번 더 누르면 이동';
+  } else restart(+b.dataset.map);
 };
 
 function restart(map = s.map) {
-  s = newGame(map); hover = null; picking = false; report = null;
+  s = newGame(map); hover = null; picking = false; report = null; info = false;
   for (const [i, b] of [...$('maps').children].entries()) b.setAttribute('aria-pressed', i === map); note = ''; $('layer').textContent = ''; cards.clear(); render();
 }
 let armed = 0, armedMap = -1;
@@ -766,6 +810,7 @@ $('again').onclick = () => {
   restart(); picking = true; render();
 };
 $('sound').onclick = toggleSound;
+$('me').onclick = $('chip').onclick = toggleInfo;
 $('start').onclick = () => { note = ''; report = null; before = { done: s.done, rep: s.rep, money: s.money, earned: 0 }; startWeek(s); play(wave(s.week).includes('urgent') ? 'urgent' : 'start'); if (wave(s.week).includes('urgent') && !calm()) { $('board').classList.remove('quake'); void $('board').offsetWidth; $('board').classList.add('quake'); } announce(wave(s.week).includes('urgent') ? '🔥 긴급건 발생!' : `${s.week}주차 시작!`); render(); };
 $('fast').onclick = () => $('fast').setAttribute('aria-pressed', $('fast').getAttribute('aria-pressed') !== 'true');
 addEventListener('keydown', e => {
@@ -775,13 +820,14 @@ addEventListener('keydown', e => {
     document.title = boss ? BOSS_TITLE + '.xlsx - Google Sheets' : '주간_업무분장표 - Excel';
     render();
   } else if (!boss && e.code === 'KeyM') toggleSound();
+  else if (!boss && e.code === 'KeyI') toggleInfo();
   else if (!boss && TOOLS[e.key - 1]) pickTool(TOOLS[e.key - 1]);
 });
 
 function frame(t) {
   let dt = Math.min((t - last) / 1000, .1); last = t;
   if ($('fast').getAttribute('aria-pressed') === 'true') dt *= 2;
-  if (!boss) { const was = s.over; step(s, dt); playEvents(); if (!was && s.over === 'win') saveClear(s.map);
+  if (!boss && !info) { const was = s.over; step(s, dt); playEvents(); if (!was && s.over === 'win') saveClear(s.map);
     if (!was && s.over) play(s.over === 'win' ? 'clear' : 'lose'); } // 숨기면 시간이 멈춘다
   render();
   requestAnimationFrame(frame);
