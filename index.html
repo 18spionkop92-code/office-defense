@@ -18,7 +18,7 @@
   .group{display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #d6d6d6;padding:0 6px}
   .group>div{display:flex;gap:2px;flex:1;align-items:stretch}
   .group>small{text-align:center;color:#777;padding:2px}
-  .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;padding:3px 6px;white-space:nowrap}
+  .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;padding:3px 5px;white-space:nowrap}
   .rb i{font-style:normal;font-size:20px;line-height:26px}
   .rb em{font-style:normal;color:#107c41}
   .rb[aria-pressed=true]{background:#d3e9dc;border-color:#107c41}
@@ -138,13 +138,41 @@
   .board.quake{animation:quake .5s}
   @keyframes glide{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
   @keyframes quake{20%,60%{transform:translate(-6px,3px)}40%,80%{transform:translate(6px,-3px)}}
+  /* 주간 결산 보고서 */
+  #banner.paper{background:#fff;border-radius:2px;width:460px;padding:18px 24px;line-height:1.5;font-family:"바탕",Batang,serif;top:50%;border:1px solid #777}
+  .paper h2{margin:0;font-size:20px;letter-spacing:6px;text-decoration:underline;text-underline-offset:5px}
+  .paper table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px}
+  .paper th,.paper td{border:1px solid #333;padding:2px 8px}
+  .paper th{background:#ececec;font-weight:700;width:24%}
+  .paper .head{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;text-align:left;font-size:12px}
+  .paper .sign{width:auto;margin:0} .paper .sign th{width:52px;text-align:center;padding:0 4px} .paper .sign td{height:40px;text-align:center;padding:0}
+  .paper h3{margin:9px 0 0;font-size:13px;text-align:left}
+  .paper p{margin:4px 0 0;text-align:left;font-size:12px}
+  .stamp{display:inline-grid;place-content:center;width:34px;height:34px;border:2px solid #c8102e;border-radius:50%;color:#c8102e;font-size:11px;font-weight:700;transform:rotate(-12deg)}
+  /* 단계별 장소: 1 신입 사무실 · 2 카페 라운지 · 3 서버실 · 4 임원층 · 5 야경 펜트하우스 */
+  #board{--a:#b98a5a;--b:#a9784a;--c:#b08052;--d:#9f7044;--line:#8c6239;--p:#59616e;--q:#4b5260}
+  #board[data-t="1"]{--a:#d9c3a3;--b:#cfb48f;--c:#8fae9a;--d:#7f9f8a;--line:#a8957a;--p:#8a4f3d;--q:#723e30}
+  #board[data-t="2"]{--a:#27313f;--b:#1f2834;--c:#222c39;--d:#1a222d;--line:#38485c;--p:#0f6b73;--q:#0a5158}
+  #board[data-t="3"]{--a:#e8e4dc;--b:#d6d0c4;--c:#cbc4b6;--d:#bdb5a5;--line:#a89f8e;--p:#8e1f2c;--q:#6d141f}
+  #board[data-t="4"]{--a:#2a1f4a;--b:#1d1538;--c:#231a41;--d:#170f2e;--line:#4a3a78;--p:#8a6a1f;--q:#66490f}
+  #board #grid button{background:var(--noise),linear-gradient(var(--a),var(--b))!important;border-color:var(--line)!important}
+  #board #grid button.alt{background:var(--noise),linear-gradient(var(--c),var(--d))!important}
+  #board #grid button.path{background:var(--noise),linear-gradient(var(--p),var(--q))!important;border-color:var(--q)!important}
+  #board #grid button.staff{background:radial-gradient(circle at 50% 40%,#ffe9b866,#0000 70%),var(--noise),linear-gradient(var(--a),var(--b))!important}
+  #board{--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .35' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .ladder{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:6px;font-size:12px;flex-wrap:wrap}
+  .ladder b{font-size:12px!important;border:1px solid #bbb;border-radius:12px;padding:1px 9px;color:#888;font-weight:400}
+  .ladder b.got{background:#107c41;border-color:#107c41;color:#fff;font-weight:700}
+  .stages small{display:block;color:#777} .stages .done{color:#c8102e;font-weight:700}
+  .paper.order p{font-size:14px;text-align:center;line-height:2;margin-top:18px}
+  .paper.order .stamp{width:54px;height:54px;font-size:13px}
 </style>
 </head>
 <body>
 <div class="title"><span>▦ 주간_업무분장표.xlsx · 저장됨</span><span class="search">🔍 검색(Alt+Q)</span><span>— ▢ ✕</span></div>
 <div class="tabs"><span>파일</span><span class="on">홈</span><span>삽입</span><span>페이지 레이아웃</span><span>수식</span><span>데이터</span><span>검토</span><span>보기</span></div>
 <div class="ribbon" id="ribbon">
-  <div class="group"><div id="tools"></div><small>인력 배치 (숫자키 1~7)</small></div>
+  <div class="group"><div id="tools"></div><small>인력 배치 (숫자키 1~9)</small></div>
   <div class="group"><div>
     <button class="rb" id="start"><i>▶</i><span></span></button>
     <button class="rb" id="fast" aria-pressed="false"><i>⏩</i>2배속</button>
@@ -180,10 +208,12 @@ const MAPS = [
   { name: '5단계 · 임원', hard: .78,    points: [[0,3],[6,3],[6,4],[11,4]] },
 ];
 const STAFF = {
-  intern: { icon: '🐣', name: '인턴', cost: 50,  dmg: 8,  rate: .8,  range: 1.6, shot: '📎', tip: '싸고 빠른 손' },
+  intern: { icon: '🐣', name: '사원', cost: 50,  dmg: 8,  rate: .8,  range: 1.6, shot: '📎', tip: '싸고 빠른 손' },
+  junior: { icon: '✏️', name: '주임', cost: 80,  dmg: 14, rate: .85, range: 1.9, shot: '✏️', tip: '사원보다 세고 조금 더 멀리' },
   senior: { icon: '👔', name: '대리', cost: 120, dmg: 28, rate: 1.1, range: 2.3, shot: '⌨️', tip: '실무 에이스, 큰 처리량' },
   chief:  { icon: '🧐', name: '과장', cost: 150, dmg: 12, rate: 1,   range: 2.6, shot: '💬', tip: '"잠깐만" 업무를 늦춤', slow: true },
-  lead:   { icon: '📢', name: '팀장', cost: 180, dmg: 16, rate: 1.4, range: 2,   shot: '🗯️', tip: '회의 소집: 뭉친 업무를 한꺼번에', splash: 1.2 },
+  lead:   { icon: '📢', name: '차장', cost: 180, dmg: 16, rate: 1.4, range: 2,   shot: '🗯️', tip: '회의 소집: 뭉친 업무를 한꺼번에', splash: 1.2 },
+  ceo:    { icon: '👑', name: '대표', cost: 400, dmg: 70, rate: 1.3, range: 3,   shot: '🔖', tip: '한 명만. 넓게 결재하고 늦춤', splash: 1, slow: true, only: 1 },
   coffee: { icon: '☕', name: '커피머신', cost: 100, tip: '주변 8칸 작업 속도 +40%' },
 };
 const WORK = {
@@ -231,6 +261,7 @@ function act(s, row, col, tool) {
     s.money -= promoteCost(p); p.level++;
     return true;
   }
+  if (STAFF[tool].only && Object.values(s.staff).some(o => o.type === tool)) return false;
   if (p || onPath(s, row, col) || s.money < STAFF[tool].cost) return false;
   s.money -= STAFF[tool].cost;
   s.staff[key] = { type: tool, row, col, level: 1, wait: 0 };
@@ -320,9 +351,11 @@ const svg = body => `<svg class="art" viewBox="0 0 40 40" aria-hidden="true">${b
 // mood 0 긴장 · 1 집중 · 2 여유 · 3 느긋 (승진할수록 한 단계씩 올라간다)
 const LOOK = {
   intern: { mood: 0, suit: ['#e0b25a', '#8a6420'], hair: 'M23 33C19 12 31 6 41 7s21 6 17 27c-1-9-4-12-6-15-6 6-17 7-25 5-2 2-3 5-4 9z' },
+  junior: { mood: 1, suit: ['#4f9a6a', '#1f4a32'], long: true, hair: 'M21 40C17 16 28 6 40 6s23 10 19 34q-3-8-4-18-9 0-16-9-5 8-15 11-1 8-3 16z' },
   senior: { mood: 1, suit: ['#3567ad', '#152f55'], tie: '#9c2630', hair: 'M23 33C20 13 30 5 43 6s19 10 14 27c-1-8-2-12-5-17-9 3-17 1-21-4-4 5-7 11-8 21z' },
   chief:  { mood: 2, suit: ['#5a606d', '#242830'], tie: '#2f4a7a', glasses: true, hair: 'M23 35c-3-13 1-22 9-24-3 5-4 9-5 13l-1 11zM57 35c3-13-1-22-9-24 3 5 4 9 5 13l1 11zM30 13q10-6 20 0-10-2-20 0z' },
   lead:   { mood: 3, suit: ['#6d3a8c', '#2e1540'], long: true, hair: 'M18 52C13 20 25 5 40 5s27 15 22 47q-5-6-5-22-10-2-18-12-6 10-15 11-1 14-6 23z' },
+  ceo:    { mood: 3, suit: ['#2b2d35', '#07080b'], tie: '#d4a017', gray: true, hair: 'M22 31C19 13 28 7 40 7s21 6 18 24q-3-11-8-15-12 5-22 1-4 4-6 14z' },
 };
 const FACE = [ // 눈썹, 눈, 입, 덧붙임
   { brow: 'M28 29q5-4 9-3M52 29q-5-4-9-3', open: 3.1, mouth: '<ellipse cx="40" cy="49" rx="3.4" ry="2.6" fill="#5a1f1c"/>',
@@ -354,14 +387,14 @@ function portrait(type, level = 1) {
     ${eye(32.500)}${eye(47.500)}
     <path d="M40 34q-1 7-3 9q3 2 6 0" stroke="#a96f4c" stroke-width="1.1" fill="none" stroke-linecap="round"/>
     ${f.mouth}
-    <path d="${L.hair}" fill="url(#hair)"/><path d="M31 13q8-5 17-1M29 17q7-6 14-5" stroke="#b08a6c" stroke-width=".7" fill="none" opacity=".6"/>
+    <path d="${L.hair}" fill="${L.gray ? '#c9ccd3' : 'url(#hair)'}"/><path d="M31 13q8-5 17-1M29 17q7-6 14-5" stroke="#b08a6c" stroke-width=".7" fill="none" opacity=".6"/>
     ${L.glasses ? '<g fill="#cfe4ff22" stroke="#20222a" stroke-width="1.3"><rect x="26.500" y="30" width="12" height="8.500" rx="2.500"/><rect x="41.500" y="30" width="12" height="8.500" rx="2.500"/><path d="M38.500 33h3M26.500 33l-4-1M53.500 33l4-1"/></g>' : ''}
     ${f.more}
     ${mood >= 3 ? '<g transform="translate(55 57)"><path d="M0 0h15v14q-7.500 5-15 0z" fill="url(#paper)"/><path d="M15 3q8 4 0 8" stroke="#dde" stroke-width="2.500" fill="none"/><path d="M5-3q-3-4 0-8M10-3q-3-4 0-8" stroke="#fffc" stroke-width="1.2" fill="none"/></g>' : ''}
   </svg>`;
 }
 const ART = {
-  intern: portrait('intern'), senior: portrait('senior'), chief: portrait('chief'), lead: portrait('lead'),
+  intern: portrait('intern'), junior: portrait('junior'), ceo: portrait('ceo'), senior: portrait('senior'), chief: portrait('chief'), lead: portrait('lead'),
   coffee: svg('<rect x="7" y="4" width="26" height="35" rx="3" fill="url(#steel)"/><rect x="10" y="7" width="20" height="9" rx="1.500" fill="#14171c"/><path d="M12 9.500h9" stroke="#59e0ff" stroke-width="1.200"/><circle cx="26" cy="12" r="2" fill="#d33"/><rect x="11" y="19" width="18" height="17" fill="#22252b"/><path d="M18 19h4v4h-4z" fill="url(#steel)"/><path d="M14.500 27h11v6q-5.500 5-11 0z" fill="url(#paper)"/><ellipse cx="20" cy="27" rx="5.500" ry="1.300" fill="#4a2a14"/><path d="M18 25q-3-3 0-5M22 25q-2-3 1-5" stroke="#fff9" fill="none"/>'),
 };
 const MOB = {
@@ -371,6 +404,28 @@ const MOB = {
   urgent: svg('<path d="M20 0q5 8 11 10 1-4 0-6 10 10 8 22-3 14-19 14T1 27q0-10 8-17 0 5 2 7 8-6 9-17z" fill="#ff5a1f" opacity=".92"/><path d="M20 8q13 11 10 22-3 8-10 8t-10-8q-3-9 10-22z" fill="#ffc53d"/><path d="M7 20h9l3 3h14v15H7z" fill="url(#kraft)" stroke="#6b4a1f" stroke-width=".8"/><rect x="11" y="27" width="18" height="7" fill="#b3141c"/><text x="20" y="32.500" font-size="6" font-weight="900" text-anchor="middle" fill="#fff">긴급</text>'),
 };
 const PLANT = svg('<g fill="#2f6b32"><path d="M20 27q-15-1-15-15 13 2 15 15z"/><path d="M20 27q15-3 13-18-13 4-13 18z"/></g><path d="M20 27q-8-12 0-25 9 13 0 25z" fill="#4f9a4a"/><path d="M20 27V6M20 27Q16 18 9 15M20 27q4-9 10-13" stroke="#a9d68f" stroke-width=".6" fill="none"/><path d="M11 26h18l-3 13H14z" fill="#8f4a2c"/><path d="M11 26h18l-3 13H14z" fill="url(#shade)"/><rect x="10" y="25" width="20" height="3" rx="1" fill="#b3613b"/>');
+
+// 장소별 소품
+const DECO = [
+  PLANT,
+  svg('<ellipse cx="20" cy="36" rx="12" ry="3" fill="#0004"/><path d="M19 22h2v14h-2z" fill="url(#steel)"/><ellipse cx="20" cy="21" rx="15" ry="6" fill="url(#kraft)"/><path d="M15 12h9v7q-4.500 4-9 0z" fill="url(#paper)"/><path d="M24 14q6 1 0 5" stroke="#dde" stroke-width="2" fill="none"/><path d="M18 9q-3-3 0-6M22 9q-2-3 1-6" stroke="#fffa" fill="none"/>'),
+  svg('<rect x="9" y="3" width="22" height="35" rx="2" fill="#11151c" stroke="#56657a"/><g fill="#2b3442"><path d="M12 7h16v6H12zM12 16h16v6H12zM12 25h16v6H12z"/></g><g fill="#3dff8a"><circle cx="15" cy="10" r="1.200"/><circle cx="15" cy="19" r="1.200"/><circle cx="19" cy="28" r="1.200"/></g><g fill="#ffb020"><circle cx="19" cy="10" r="1.200"/><circle cx="15" cy="28" r="1.200"/></g>'),
+  svg('<ellipse cx="20" cy="37" rx="11" ry="2.500" fill="#0004"/><path d="M11 6h18v8q0 10-9 11-9-1-9-11z" fill="#e8b020"/><path d="M11 9H5q0 9 8 10M29 9h6q0 9-8 10" stroke="#e8b020" stroke-width="2.500" fill="none"/><path d="M18 24h4v7h-4z" fill="#b58410"/><path d="M12 31h16v6H12z" fill="#4a2a14"/><path d="M15 8v9" stroke="#fff8" stroke-width="2"/>'),
+  svg('<rect x="3" y="5" width="34" height="31" rx="2" fill="#0b1030" stroke="#c9a94a" stroke-width="1.500"/><circle cx="29" cy="12" r="3.500" fill="#fdf3c0"/><path d="M5 36V22h7v-6h6v12h5V19h7v8h5v9z" fill="#1d2756"/><g fill="#ffd96a"><path d="M7 25h2v2H7zM14 19h2v2h-2zM14 24h2v2h-2zM25 23h2v2h-2zM32 30h2v2h-2zM20 31h2v2h-2z"/></g>'),
+];
+const PLACE = ['신입 사무실', '카페 라운지', '서버실', '임원층', '야경 펜트하우스'];
+const TITLE = ['대리', '과장', '부장', '임원', '대표이사']; // 단계를 깨면 받는 직함
+
+// 깬 단계 기록 (저장을 못 쓰는 환경이면 이번 접속 동안만 기억)
+let cleared = new Set();
+try { cleared = new Set([].concat(JSON.parse(localStorage.getItem('cleared') || '[]')).filter(n => MAPS[n])); } catch {}
+function saveClear(map) {
+  cleared.add(map);
+  try { localStorage.setItem('cleared', JSON.stringify([...cleared])); } catch {}
+}
+const myTitle = () => { let n = 0; while (cleared.has(n)) n++; return n ? TITLE[n - 1] : '사원'; };
+const ladder = () => '<div class="ladder">' + ['사원', ...TITLE].map((t, i) =>
+  `<b class="${!i || cleared.has(i - 1) ? 'got' : ''}">${t}</b>`).join('›') + '</div>';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function spray(cls, x, y, n, far, ms) {
@@ -506,7 +561,8 @@ for (let r = 0; r < ROWS; r++) {
         onPath(s, r, c) ? '업무가 지나는 길에는 앉을 수 없습니다.' :
         s.over ? '' : tool === 'fire' || (tool === 'promote' && !p) ? '직원이 있는 칸을 고르세요.' :
         tool === 'promote' && (p.level >= 3 || p.type === 'coffee') ? '더 승진할 수 없습니다.' :
-        p && tool !== 'promote' ? '이미 자리가 찼습니다.' : '예산이 부족합니다.';
+        p && tool !== 'promote' ? '이미 자리가 찼습니다.' :
+        STAFF[tool]?.only && Object.values(s.staff).some(o => o.type === tool) ? '대표는 한 명뿐입니다.' : '예산이 부족합니다.';
       render();
     };
     b.onpointerenter = b.onfocus = () => { hover = [r, c]; };
@@ -538,13 +594,17 @@ function playEvents() {
       fade(el('pop', '-' + v.dmg, v.x, v.y), [{ opacity: 1, marginTop: '-8px' }, { opacity: 0, marginTop: '-32px' }], 600);
     } else if (v.kind === 'done') {
       play('done');
+      if (before) before.earned += v.pay;
       burst(v.x, v.y);
       fade(el('pop money', `✔ 결재 +${v.pay}만`, v.x, v.y), [{ opacity: 1, marginTop: '6px' }, { opacity: 0, marginTop: '-24px' }], 900);
     } else if (v.kind === 'leak') {
       play('leak');
       fade(el('pop bad', `⚠ 마감 초과! 평판 -${v.damage}`, COLS - 1.5, v.y), [{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], 1400);
       $('board').classList.remove('hurt'); void $('board').offsetWidth; $('board').classList.add('hurt');
-    } else { note = `${s.week - 1}주차 마감 성공! 보너스를 받았습니다.`; announce('🎉 마감 성공!'); play('clear'); }
+    } else { note = `${s.week - 1}주차 마감 성공! 보너스를 받았습니다.`; announce('🎉 마감 성공!'); play('clear');
+      const list = wave(s.week);
+      report = { start: before.money, earned: before.earned, week: s.week - 1, done: s.done - before.done, lost: before.rep - s.rep, bonus: 30 + 8 * (s.week - 1),
+        next: Object.entries(WORK).map(([k, w]) => [w.name, list.filter(t => t === k).length]).filter(x => x[1]).map(x => x.join(' ')).join(', ') }; }
   }
 }
 
@@ -572,6 +632,7 @@ const html = (e, h) => { if (e.dataset.h !== h) e.innerHTML = e.dataset.h = h; }
 function render() {
   if (boss) return;
   const marks = pathMarks();
+  $('board').dataset.t = s.map;
   cells.forEach((b, i) => {
     const r = Math.floor(i / COLS), c = i % COLS, p = s.staff[r + ',' + c];
     let h = '', label = '빈 셀';
@@ -581,7 +642,7 @@ function render() {
       h = `${LOOK[p.type] ? portrait(p.type, p.level) : ART[p.type]}<span>${t.name}${p.level > 1 ? ' ' + '★'.repeat(p.level - 1) : ''}</span>`;
       label = `${t.name} Lv.${p.level}`;
     }
-    else if ((i * 7 + 3) % 17 === 0) h = PLANT;
+    else if ((i * 7 + 3) % 17 === 0) h = DECO[s.map];
     html(b, h);
     b.classList.toggle('path', marks.has(i));
     b.classList.toggle('staff', !!p);
@@ -621,27 +682,60 @@ function render() {
 // 지도 모양 미리보기
 const preview = i => `<svg viewBox="0 0 12 8"><polyline points="${MAPS[i].points.map(([x, y]) => `${x + .5},${y + .5}`).join(' ')}"
   fill="none" stroke="#d9a94f" stroke-width=".8" stroke-linejoin="round"/></svg>`;
-let picking = true;
+let picking = true, report = null, before = null; // report: 주간 결산 팝업
 function drawBanner() {
   const banner = $('banner');
-  banner.hidden = !(picking || s.over);
+  banner.hidden = !(picking || s.over || report);
+  banner.classList.toggle('paper', !picking && (s.over === 'win' || !!report && !s.over));
+  banner.classList.toggle('order', !picking && s.over === 'win');
   if (banner.hidden) return;
-  if (picking) return html(banner, '<b>몇 단계를 할까요?</b><br>업무가 길을 따라옵니다. 직원을 길 옆에 배치하세요. 10주를 버티면 승리, 평판은 5.<div class="stages">' +
-    MAPS.map((m, i) => `<button data-map="${i}">${preview(i)}${m.name}</button>`).join('') + '</div>');
+  if (picking) return html(banner, `<b>목표: 사원에서 대표이사까지</b><br>5개 부서를 모두 클리어하면 대표이사에 취임합니다. (현재 직급: ${myTitle()})${ladder()}<div class="stages">` +
+    MAPS.map((m, i) => `<button data-map="${i}">${preview(i)}${m.name}<small>${PLACE[i]}</small>${cleared.has(i) ? '<span class="done">✔ 클리어</span>' : ''}</button>`).join('') + '</div>');
+  if (report && !s.over) return html(banner, reportDoc());
+  if (s.over === 'win') {
+    const all = cleared.size === MAPS.length, rank = all ? '대표이사' : myTitle();
+    const rest = MAPS.findIndex((m, i) => !cleared.has(i));
+    return html(banner, `<h2>${all ? '대표이사 취임' : '인사발령 통지'}</h2>
+      <p><b>${MAPS[s.map].name}</b> (${PLACE[s.map]}) 업무를 완수함<br>처리 ${s.done}건 · 남은 평판 ${s.rep}<br>
+      ${all ? '전 부서를 평정한 귀하를 <b>대표이사</b>로 임명함.' : `현재 직급: <b>${rank}</b> · 남은 부서 ${MAPS.length - cleared.size}곳`}</p>
+      ${ladder()}<p><span class="stamp">${all ? '이사회<br>승인' : '인사팀'}</span></p>
+      ${all ? '' : `<button data-map="${rest}">다음 부서로</button>`}<button data-pick>부서 선택</button>`);
+  }
   const next = s.over === 'win' && s.map + 1 < MAPS.length ? `<button data-map="${s.map + 1}">다음 단계</button>` : '';
   html(banner, (s.over === 'win' ? `<b>🎉 ${MAPS[s.map].name} 완주!</b><br>처리 ${s.done}건 · 남은 평판 ${s.rep}`
     : `<b>📦 책상을 비워주세요</b><br>${s.week}주차 · 처리 ${s.done}건`) +
     `<br>${next}<button data-map="${s.map}">다시 도전</button><button data-pick>단계 선택</button>`);
 }
+function reportDoc() {
+  const r = report, won = n => n.toLocaleString() + '만원';
+  const team = Object.entries(STAFF).map(([k, t]) => [t.name, Object.values(s.staff).filter(p => p.type === k).length])
+    .filter(x => x[1]).map(([name, n]) => name + ' ' + n).join(', ') || '없음';
+  const opinion = r.lost ? `마감 초과가 발생하여 평판이 ${r.lost} 하락함. 길목 인력 보강이 필요함.`
+    : '전 업무를 기한 내 처리하였음. 현 인력 운영을 유지하되 차주 물량 증가에 대비하고자 함.';
+  return `<h2>주간업무 결산보고</h2>
+    <div class="head"><div>문서번호: 업무-2027-${String(r.week).padStart(3, '0')}<br>보고기간: 2027년 1월 ${r.week}주차<br>작성부서: ${MAPS[s.map].name}<br>수　　신: 대표이사</div>
+      <table class="sign"><tr><th>담당</th><th>과장</th><th>대표</th></tr><tr><td><span class="stamp">담당</span></td><td><span class="stamp">과장</span></td><td></td></tr></table></div>
+    <h3>1. 업무 처리 실적</h3>
+    <table><tr><th>처리 건수</th><td>${r.done}건</td><th>평판 손실</th><td>${r.lost} (잔여 ${s.rep}/5)</td></tr></table>
+    <h3>2. 예산 집행 현황</h3>
+    <table><tr><th>전주 이월</th><td>${won(r.start)}</td><th>업무 수익</th><td>+${won(r.earned)}</td></tr>
+      <tr><th>주간 보너스</th><td>+${won(r.bonus)}</td><th>인력 운영비</th><td>${won(r.start + r.earned + r.bonus - s.money)}</td></tr>
+      <tr><th>현재 잔액</th><td colspan="3"><b>${won(s.money)}</b></td></tr></table>
+    <h3>3. 인력 현황 및 차주 계획</h3>
+    <table><tr><th>현재 인력</th><td>${team}</td></tr><tr><th>차주 예정</th><td>${r.next}</td></tr></table>
+    <h3>4. 종합 의견</h3><p>${opinion}　끝.</p>
+    <button data-close>결재 · ${s.week}주차 준비하기</button>`;
+}
 $('banner').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
+  if ('close' in b.dataset) { report = null; render(); return; }
   if ('pick' in b.dataset) { restart(); picking = true; render(); }
   else restart(+b.dataset.map);
 };
 
 function restart(map = s.map) {
-  s = newGame(map); hover = null; picking = false;
+  s = newGame(map); hover = null; picking = false; report = null;
   for (const [i, b] of [...$('maps').children].entries()) b.setAttribute('aria-pressed', i === map); note = ''; $('layer').textContent = ''; cards.clear(); render();
 }
 let armed = 0, armedMap = -1;
@@ -672,7 +766,7 @@ $('again').onclick = () => {
   restart(); picking = true; render();
 };
 $('sound').onclick = toggleSound;
-$('start').onclick = () => { note = ''; startWeek(s); play(wave(s.week).includes('urgent') ? 'urgent' : 'start'); if (wave(s.week).includes('urgent') && !calm()) { $('board').classList.remove('quake'); void $('board').offsetWidth; $('board').classList.add('quake'); } announce(wave(s.week).includes('urgent') ? '🔥 긴급건 발생!' : `${s.week}주차 시작!`); render(); };
+$('start').onclick = () => { note = ''; report = null; before = { done: s.done, rep: s.rep, money: s.money, earned: 0 }; startWeek(s); play(wave(s.week).includes('urgent') ? 'urgent' : 'start'); if (wave(s.week).includes('urgent') && !calm()) { $('board').classList.remove('quake'); void $('board').offsetWidth; $('board').classList.add('quake'); } announce(wave(s.week).includes('urgent') ? '🔥 긴급건 발생!' : `${s.week}주차 시작!`); render(); };
 $('fast').onclick = () => $('fast').setAttribute('aria-pressed', $('fast').getAttribute('aria-pressed') !== 'true');
 addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -687,7 +781,8 @@ addEventListener('keydown', e => {
 function frame(t) {
   let dt = Math.min((t - last) / 1000, .1); last = t;
   if ($('fast').getAttribute('aria-pressed') === 'true') dt *= 2;
-  if (!boss) { const was = s.over; step(s, dt); playEvents(); if (!was && s.over) play(s.over === 'win' ? 'clear' : 'lose'); } // 숨기면 시간이 멈춘다
+  if (!boss) { const was = s.over; step(s, dt); playEvents(); if (!was && s.over === 'win') saveClear(s.map);
+    if (!was && s.over) play(s.over === 'win' ? 'clear' : 'lose'); } // 숨기면 시간이 멈춘다
   render();
   requestAnimationFrame(frame);
 }
