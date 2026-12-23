@@ -257,8 +257,16 @@ function pos(path, d) {
 
 // 난이도: [이름, 업무량 배율, 주차마다 늘어나는 배율]
 const LEVELS = [['쉬움', .57, 1.16], ['보통', .66, 1.19], ['어려움', 1, 1.26]];
-const newGame = (map = 0, ease = LEVELS[2]) => ({ map, ease, path: route(map), money: 230, rep: 5, week: 1, staff: {}, work: [],
-  queue: [], timer: 0, running: false, over: '', done: 0, events: [], id: 0 });
+// 목숨: 게임 전체에 5개. 실패하면 하나 잃고, 그 주차를 준비하던 시점(save)으로 돌아간다
+const LIVES = 5;
+const snapshot = s => JSON.stringify({ money: s.money, rep: s.rep, week: s.week, done: s.done, staff: s.staff });
+function newGame(map = 0, ease = LEVELS[2]) {
+  const s = { map, ease, path: route(map), money: 230, rep: 5, week: 1, staff: {}, work: [],
+    queue: [], timer: 0, running: false, over: '', done: 0, events: [], id: 0 };
+  s.save = snapshot(s);
+  return s;
+}
+const retry = s => ({ ...newGame(s.map, s.ease), ...JSON.parse(s.save), save: s.save });
 const promoteCost = p => Math.round(STAFF[p.type].cost * p.level);
 const power = p => STAFF[p.type].dmg * 1.7 ** (p.level - 1);
 const boosted = (s, p) => Object.values(s.staff).some(o =>
@@ -350,7 +358,7 @@ function step(s, dt) {
   else if (!s.queue.length && !s.work.length) {
     s.running = false;
     if (s.week === LAST) s.over = 'win';
-    else { s.money += 30 + 8 * s.week; s.week++; s.events.push({ kind: 'clear' }); }
+    else { s.money += 30 + 8 * s.week; s.week++; s.save = snapshot(s); s.events.push({ kind: 'clear' }); }
   }
 }
 </script>
@@ -556,6 +564,8 @@ const BOSS_TITLE = '2027겨울캠프_시간표_A안B안_통합';
 const COL = 'ABCDEFGHIJKL';
 let level = 1; // 기본은 보통
 try { const v = Number(localStorage.getItem('level') ?? 1); if (LEVELS[v]) level = v; } catch {}
+let lives = LIVES;
+const hearts = () => '🟢'.repeat(lives) + '⚪'.repeat(LIVES - lives);
 let s = newGame(0, LEVELS[level]), tool = 'intern', boss = false, last = 0, hover = null, note = '';
 const cells = [], cards = new Map();
 
@@ -699,7 +709,7 @@ function render() {
     .filter(x => x[1]).map(([v, n]) => `${v.name} ${n}`).join(', ');
   set($('fx'), `=업무분장(예산:${s.money}만, 평판:${s.rep}/5, ${s.week}/${LAST}주차)  ${note}`);
   if (hover) set($('name'), COL[hover[1]] + (hover[0] + 1));
-  set($('status'), `${s.running ? '업무 처리 중' : '준비'}　💰 ${s.money}만　❤ ${s.rep}　처리 ${s.done}건　이번 주: ${preview}`);
+  set($('status'), `${s.running ? '업무 처리 중' : '준비'}　💰 ${s.money}만　❤ ${s.rep}　목숨 ${lives}　처리 ${s.done}건　이번 주: ${preview}`);
   set($('start').lastChild, s.running ? '진행 중' : `${s.week}주차 시작`);
   $('start').disabled = s.running || !!s.over || picking || info;
 
@@ -729,10 +739,9 @@ function drawBanner() {
       ${ladder()}<p><span class="stamp">${all ? '이사회<br>승인' : '인사팀'}</span></p>
       ${all ? '' : `<button data-map="${rest}">다음 부서로</button>`}<button data-pick>부서 선택</button>`);
   }
-  const next = s.over === 'win' && s.map + 1 < MAPS.length ? `<button data-map="${s.map + 1}">다음 단계</button>` : '';
-  html(banner, (s.over === 'win' ? `<b>🎉 ${MAPS[s.map].name} 완주!</b><br>처리 ${s.done}건 · 남은 평판 ${s.rep}`
-    : `<b>📦 책상을 비워주세요</b><br>${s.week}주차 · 처리 ${s.done}건`) +
-    `<br>${next}<button data-map="${s.map}">다시 도전</button><button data-pick>단계 선택</button>`);
+  html(banner, `<b>📦 ${s.week}주차 실패</b><br>처리 ${s.done}건<br>목숨 ${hearts()}<br>` + (lives
+    ? `<button data-retry>${s.week}주차 다시 하기</button>`
+    : `<b>목숨을 모두 잃었습니다</b><br><button data-map="${s.map}">1주차부터 다시 (목숨 ${LIVES}개)</button>`) + '<button data-pick>단계 선택</button>');
 }
 // 아래층이 1층
 const levels = () => `<div class="levels">난이도 ${LEVELS.map(([n], i) => `<button data-level="${i}" aria-pressed="${i === level}">${n}</button>`).join('')}</div>`;
@@ -748,6 +757,7 @@ function infoCard() {
   return `<b>내 사원증</b>
     <div class="idcard">${portrait(...FACE_OF[n])}<div>(주)우리회사<b>${title}</b>현재 위치: ${picking ? '출근 전' : MAPS[s.map].name}<br>클리어 ${cleared.size} / ${MAPS.length}층<br>누적 처리 업무 ${totalDone}건</div></div>
     <table class="stats"><tr><th>이번 주차</th><td>${s.week} / ${LAST}</td><th>예산</th><td>${s.money}만</td></tr>
+      <tr><th>목숨</th><td colspan="3">${hearts()}</td></tr>
       <tr><th>평판</th><td>${s.rep} / 5</td><th>배치 인력</th><td>${Object.keys(s.staff).length}명</td></tr>
       <tr><th>다음 목표</th><td colspan="3">${next < 0 ? '대표이사 취임 완료' : MAPS[next].name + ' 클리어 → ' + TITLE[n] + ' 승진'}</td></tr></table>
     ${ladder()}${tower()}<button data-closeinfo>닫기 (I)</button>`;
@@ -779,6 +789,7 @@ $('banner').onclick = e => {
   if (!b) return;
   if ('closeinfo' in b.dataset) return toggleInfo();
   if ('close' in b.dataset) { report = null; render(); return; }
+  if ('retry' in b.dataset) { s = retry(s); hover = null; report = null; note = ''; $('layer').textContent = ''; cards.clear(); render(); return; }
   if ('level' in b.dataset) {
     level = +b.dataset.level;
     try { localStorage.setItem('level', level); } catch {}
@@ -791,6 +802,7 @@ $('banner').onclick = e => {
 };
 
 function restart(map = s.map) {
+  if (!lives) lives = LIVES; // 다 잃은 뒤 새로 시작하면 다시 채운다
   s = newGame(map, LEVELS[level]); hover = null; picking = false; report = null; info = false;
   for (const [i, b] of [...$('maps').children].entries()) b.setAttribute('aria-pressed', i === map); note = ''; $('layer').textContent = ''; cards.clear(); render();
 }
@@ -840,7 +852,7 @@ function frame(t) {
   let dt = Math.min((t - last) / 1000, .1); last = t;
   if ($('fast').getAttribute('aria-pressed') === 'true') dt *= 2;
   if (!boss && !info) { const was = s.over; step(s, dt); playEvents(); if (!was && s.over === 'win') saveClear(s.map);
-    if (!was && s.over) play(s.over === 'win' ? 'clear' : 'lose'); } // 숨기면 시간이 멈춘다
+    if (!was && s.over) { if (s.over === 'lose') lives--; play(s.over === 'win' ? 'clear' : 'lose'); } } // 숨기면 시간이 멈춘다
   render();
   requestAnimationFrame(frame);
 }
