@@ -218,10 +218,10 @@ const ROWS = 8, COLS = 12, LAST = 10;
 // 길은 꺾이는 지점 [열, 행] 목록
 const MAPS = [
   { name: '1F 회사 정문', hard: 2.65,    points: [[0,1],[9,1],[9,4],[2,4],[2,6],[11,6]] },
-  { name: '1F 로비', hard: 2.55,  points: [[0,6],[3,6],[3,1],[6,1],[6,6],[9,6],[9,1],[11,1]] },
+  { name: '1F 로비', hard: 2.45,  points: [[0,6],[3,6],[3,1],[6,1],[6,6],[9,6],[9,1],[11,1]] },
   { name: '3F 사무실', hard: 2.25,    points: [[0,4],[4,4],[4,1],[8,1],[8,6],[11,6]] },
-  { name: '9F 임원층', hard: 1.95,  points: [[0,2],[5,2],[5,5],[11,5]] },
-  { name: '10F 대표이사실', hard: 1.8,    points: [[0,3],[6,3],[6,4],[11,4]] },
+  { name: '9F 임원층', hard: 2.1,  points: [[0,2],[5,2],[5,5],[11,5]] },
+  { name: '10F 대표이사실', hard: 2.02,    points: [[0,3],[6,3],[6,4],[11,4]] },
 ];
 const STAFF = {
   intern: { icon: '🐣', name: '사원', cost: 50,  dmg: 8,  rate: .8,  range: 1.6, shot: '📎', tip: '싸고 빠른 손' },
@@ -256,7 +256,7 @@ function pos(path, d) {
 }
 
 // 난이도: [이름, 업무량 배율, 주차마다 늘어나는 배율]
-const LEVELS = [['쉬움', .57, 1.16], ['보통', .66, 1.19], ['어려움', 1, 1.26]];
+const LEVELS = [['쉬움', .57, 1.16], ['보통', .66, 1.19], ['어려움', .92, 1.245]];
 // 목숨: 게임 전체에 5개. 실패하면 하나 잃고, 그 주차를 준비하던 시점(save)으로 돌아간다
 const LIVES = 5;
 const snapshot = s => JSON.stringify({ money: s.money, rep: s.rep, week: s.week, done: s.done, staff: s.staff });
@@ -299,7 +299,6 @@ function wave(week) {
   for (let i = 0; i < 5 + 2 * week; i++)
     list.push(week >= 3 && i % 6 === 5 ? 'meeting' : week >= 2 && i % 3 === 2 ? 'mail' : i % 2 && week < 2 ? 'mail' : 'report');
   if (week === 4 || week === 7 || week === LAST) list.push('urgent');
-  if (week === LAST) list.push('urgent');
   return list;
 }
 function startWeek(s) {
