@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>주간_업무분장표 - Excel</title>
 <style>
   *{box-sizing:border-box}
@@ -202,7 +204,7 @@
   /* 휴대폰: 주소창을 뺀 높이를 쓰고, 버튼은 옆으로 밀지 않아도 다 보이게 접는다 */
   body{height:100dvh}
   #boss .top>div{min-width:0;overflow:hidden;white-space:nowrap}
-  @media (pointer:fine){#hide{display:none}}
+  @media (pointer:fine){#hide,#full{display:none}}
   @media (max-width:700px){
     .tabs,.group>small{display:none}
     .ribbon{flex-direction:column;overflow:visible;padding:2px}
@@ -213,14 +215,38 @@
     #name{width:44px} #fx{font-size:11px}
     .sheettabs{padding:0;overflow-x:auto} .sheettabs button{flex:1;padding:4px 2px}
   }
-  @media (max-height:500px){
-    .title,.tabs,.formula,.cols,.sheettabs,.group>small{display:none}
-    .sheet{grid-template-rows:1fr} .sheet>div:first-child{display:none} .sheet{grid-template-columns:24px 1fr}
-    .ribbon{flex-direction:row;overflow-x:auto}
-    #tools{display:flex}
-    .rb{min-width:40px;padding:1px 3px;font-size:10px}
-    .rb i{font-size:15px;line-height:18px} .rb svg.art{width:22px;height:22px}
-    .status{padding:1px 8px}
+  #say{display:none}
+  /* 휴대폰 가로: 엑셀 모양을 걷어내고 왼쪽에 버튼, 나머지는 전부 게임판. 창은 화면 전체를 써서 스크롤 없이 */
+  @media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+    body{display:grid;grid-template-columns:clamp(176px,25vw,230px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+    .title,.tabs,.formula,.sheettabs,.cols,.rows,.group>small,.sheet>div:first-child,.status>span:last-child{display:none}
+    #banner>b:first-child{display:block} .group+.group>div .rb span{white-space:normal}
+    .ribbon{grid-area:1/1;flex-direction:column;justify-content:space-between;overflow:hidden auto;padding:3px;border:0}
+    .group{flex:none;border:0;padding:0}
+    #tools,.group+.group>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+    .group+.group>div{grid-template-columns:repeat(4,1fr)}
+    .rb{min-width:0;min-height:0;padding:1px;font-size:11px;line-height:1.2;border-color:#d6d6d6;background:#fff}
+    .group+.group>div .rb{min-height:clamp(30px,10vh,40px);font-size:10px}
+    .group+.group>div .rb i{line-height:1}
+    .group+.group>div .rb span{font-size:9px}
+    .rb i{font-size:clamp(14px,5vh,18px);line-height:1.15} .rb svg.art{width:clamp(20px,7.5vh,30px);height:clamp(20px,7.5vh,30px)}
+    .status{grid-area:2/1;display:block;white-space:normal;padding:2px 6px;font-size:11px;line-height:1.35}
+    #say{display:block;color:#107c41;font-weight:700}
+    .sheet{grid-area:1/2/3/3;grid-template-columns:1fr;grid-template-rows:1fr}
+    #mark{padding:2px 5px} #mark .sig{width:56px}
+    #banner#banner{position:fixed;inset:0;transform:none;width:auto;max-width:none;max-height:none;border:0;border-radius:0;padding:8px 14px;line-height:1.4;overflow:auto}
+    #banner button{min-height:36px}
+    #banner .levels{margin:4px 0} #banner .levels button{margin:0}
+    #banner .ladder{margin-top:2px}
+    #banner .tower{width:100%;flex-direction:row;gap:4px;padding:4px;border:0;border-radius:8px}
+    #banner .tower::after{display:none}
+    #banner .tower button{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:center;padding:5px 2px}
+    #banner .tower small{display:none} #banner .tower em{text-align:center}
+    .idcard{display:inline-flex;width:47%;max-width:340px;vertical-align:middle;margin:4px} .idcard svg{width:72px;height:72px}
+    .stats{display:inline-table;width:47%;max-width:340px;vertical-align:middle;margin:4px}
+    #banner.paper .head,#banner.paper:not(.order) h3,#banner.paper:not(.order) p{display:none}
+    #banner.paper table{max-width:520px;margin:6px auto 0}
+    #banner.order p{line-height:1.5;margin-top:6px}
   }
   /* 휴대폰 세로: 가로로 돌려 달라고 안내. 사장님 모드(z 10)보다는 아래 */
   #rotate{display:none;position:fixed;inset:0;z-index:9;background:#05060c;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-size:18px}
@@ -243,6 +269,7 @@
     <button class="rb" id="me"><i>👤</i><span>내 정보 (I)</span></button>
     <button class="rb" id="again"><i>↻</i><span>새 게임</span></button>
     <button class="rb" id="hide"><i>🙈</i><span>숨기기</span></button>
+    <button class="rb" id="full"><i>⤢</i><span>크게</span></button>
   </div><small>업무 진행</small></div>
 </div>
 <div class="formula"><span id="name">A1</span><span>fx</span><span id="fx" aria-live="polite"></span></div>
@@ -259,7 +286,7 @@
   </div>
 </div>
 <div class="sheettabs" id="maps"></div>
-<div class="status"><span id="status"></span><span>Esc: 사장님 오셨다　　▦ ▤ 100%</span></div>
+<div class="status"><span id="status"></span><b id="say"></b><span>Esc: 사장님 오셨다　　▦ ▤ 100%</span></div>
 
 <div id="rotate"><i>📱↻</i><b>휴대폰을 가로로 돌려 주세요</b><button>그냥 세로로 하기</button></div>
 <div id="boss" hidden></div>
@@ -797,6 +824,7 @@ function render() {
   set($('fx'), `=업무분장(예산:${s.money}만, 평판:${s.rep}/5, ${s.week}/${LAST}주차)  ${note}`);
   if (hover) set($('name'), COL[hover[1]] + (hover[0] + 1));
   set($('status'), `${s.running ? '업무 처리 중' : '준비'}　💰 ${s.money}만　❤ ${s.rep}　목숨 ${lives}　처리 ${s.done}건　이번 주: ${preview}`);
+  set($('say'), `${s.week}/${LAST}주차 ${note}`);
   set($('start').lastChild, s.running ? '진행 중' : `${s.week}주차 시작`);
   $('start').disabled = s.running || !!s.over || picking || info;
 
@@ -941,6 +969,9 @@ function toggleBoss() {
 }
 // 키보드가 없는 휴대폰: '숨기기'로 숨기고, 시간표의 '공유'를 누르면 돌아온다
 $('hide').onclick = toggleBoss;
+// 주소창까지 없애는 전체 화면. 아이폰 사파리는 지원하지 않아 버튼을 숨긴다
+$('full').hidden = !document.documentElement.requestFullscreen;
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
 $('boss').onclick = e => { if (e.target.closest('.share')) toggleBoss(); };
 $('rotate').querySelector('button').onclick = () => document.body.classList.add('tall');
 const turned = () => getComputedStyle($('rotate')).display !== 'none'; // 안내가 떠 있는 동안은 시간이 멈춘다
