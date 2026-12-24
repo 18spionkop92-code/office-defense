@@ -162,6 +162,21 @@
   #board[data-t="7"]{--a:#f7f3e8;--b:#ebe4d3;--c:#e2dac6;--d:#d4cbb4;--line:#bdb296;--p:#3b7a57;--q:#2b5c41}
   #board[data-t="8"]{--a:#5b6472;--b:#4b5361;--c:#525a68;--d:#424957;--line:#6b7482;--p:#a8632c;--q:#85491b}
   #board[data-t="9"]{--a:#24445c;--b:#1a3346;--c:#1f3b51;--d:#152a3a;--line:#3c6a8a;--p:#9a7b2f;--q:#735a1c}
+  #board[data-t="10"]{--a:#d9dee8;--b:#c9d0de;--c:#bfc7d6;--d:#b0b9ca;--line:#94a0b5;--p:#1f2a44;--q:#151d31}
+  #board[data-t="11"]{--a:#3a2f55;--b:#2f2647;--c:#342a4e;--d:#282040;--line:#5a4a82;--p:#b0366b;--q:#8a2552}
+  #board[data-t="12"]{--a:#cfd8cf;--b:#bfcabf;--c:#b6c2b6;--d:#a7b4a7;--line:#8a998a;--p:#1f4d3a;--q:#163829}
+  #board[data-t="13"]{--a:#7d5560;--b:#6d4852;--c:#744e59;--d:#62404a;--line:#8f6a74;--p:#c9a45a;--q:#a1803b}
+  #board[data-t="14"]{--a:#1c1c22;--b:#121217;--c:#17171d;--d:#0e0e12;--line:#3a3a46;--p:#8a6d1f;--q:#665012}
+  #board[data-t="15"]{--a:#e6eaf0;--b:#d5dbe4;--c:#ccd3de;--d:#bdc5d2;--line:#9ea8b8;--p:#0b4f8a;--q:#083a66}
+  #board[data-t="16"]{--a:#f0e6d8;--b:#e2d4c0;--c:#dacbb4;--d:#ccbb9f;--line:#b09d80;--p:#c0502e;--q:#97391d}
+  #board[data-t="17"]{--a:#4a5560;--b:#3d4751;--c:#434e58;--d:#353f48;--line:#66727e;--p:#2f7f7a;--q:#21605c}
+  #board[data-t="18"]{--a:#3b2a22;--b:#2f211b;--c:#35251e;--d:#281b16;--line:#5c4436;--p:#b08a3e;--q:#8a6a2a}
+  #board[data-t="19"]{--a:#10182e;--b:#0a1022;--c:#0d1428;--d:#070c1a;--line:#2c3c66;--p:#6b4fb0;--q:#4d3788}
+  #grid button.muted svg{filter:grayscale(1) brightness(.6)!important;animation:none!important}
+  #grid button.muted{position:relative}
+  #grid button.muted::after{content:'📵';position:absolute;top:2px;right:2px;font-size:16px}
+  #banner .levels{flex-wrap:wrap}
+  .work.guard .mob{filter:drop-shadow(0 0 6px #4ab8ff) drop-shadow(0 0 3px #4ab8ff)!important}
   .sheettabs button[hidden]{display:none}
   #banner .levels button:disabled{opacity:.55}
   #board #grid button{background:var(--noise),linear-gradient(var(--a),var(--b))!important;border-color:var(--line)!important}
@@ -295,17 +310,29 @@
 const ROWS = 8, COLS = 12, LAST = 10;
 // 길은 꺾이는 지점 [열, 행] 목록
 const MAPS = [
-  { name: '1F 회사 정문', hard: 2.65,    points: [[0,1],[9,1],[9,4],[2,4],[2,6],[11,6]] },
+  { name: '1F 회사 정문', hard: 2.24,    points: [[0,1],[9,1],[9,4],[2,4],[2,6],[11,6]] },
   { name: '1F 로비', hard: 2.45,  points: [[0,6],[3,6],[3,1],[6,1],[6,6],[9,6],[9,1],[11,1]] },
-  { name: '3F 사무실', hard: 2.25,    points: [[0,4],[4,4],[4,1],[8,1],[8,6],[11,6]] },
-  { name: '9F 임원층', hard: 2.1,  points: [[0,2],[5,2],[5,5],[11,5]] },
+  { name: '3F 사무실', hard: 2.17,    points: [[0,4],[4,4],[4,1],[8,1],[8,6],[11,6]] },
+  { name: '9F 임원층', hard: 2.07,  points: [[0,2],[5,2],[5,5],[11,5]] },
   { name: '10F 대표이사실', hard: 2.02,    points: [[0,3],[6,3],[6,4],[11,4]] },
   // 중견기업 (회사 하나에 PER개 층)
-  { name: '본관 로비', hard: 1.96, points: [[0,2],[3,2],[3,6],[7,6],[7,2],[11,2]] },
-  { name: '2F 영업팀', hard: 1.87, points: [[0,5],[2,5],[2,2],[6,2],[6,5],[11,5]] },
+  { name: '본관 로비', hard: 1.87, points: [[0,2],[3,2],[3,6],[7,6],[7,2],[11,2]] },
+  { name: '2F 영업팀', hard: 1.81, points: [[0,5],[2,5],[2,2],[6,2],[6,5],[11,5]] },
   { name: '4F 기획팀', hard: 1.7, points: [[0,1],[5,1],[5,4],[9,4],[9,6],[11,6]] },
-  { name: '7F 전략실', hard: 1.67, points: [[0,6],[4,6],[4,3],[11,3]] },
-  { name: '12F 본부장실', hard: 1.62, points: [[0,4],[5,4],[5,3],[11,3]] },
+  { name: '7F 전략실', hard: 1.68, points: [[0,6],[4,6],[4,3],[11,3]] },
+  { name: '12F 본부장실', hard: 1.63, points: [[0,4],[5,4],[5,3],[11,3]] },
+  // 대기업
+  { name: 'B1 접수처', hard: 2.32, points: [[0,1],[8,1],[8,4],[3,4],[3,6],[11,6]] },
+  { name: '5F 마케팅팀', hard: 2.17, points: [[0,6],[5,6],[5,2],[9,2],[9,5],[11,5]] },
+  { name: '11F 재무팀', hard: 2.03, points: [[0,2],[4,2],[4,5],[8,5],[8,1],[11,1]] },
+  { name: '18F 비서실', hard: 1.86, points: [[0,5],[7,5],[7,2],[11,2]] },
+  { name: '25F 사장실', hard: 1.61, points: [[0,3],[4,3],[4,4],[11,4]] },
+  // 외국계 대기업
+  { name: '글로벌 라운지', hard: 1.27, points: [[0,4],[3,4],[3,1],[8,1],[8,5],[11,5]] },
+  { name: 'APAC 세일즈팀', hard: 1.85, points: [[0,1],[4,1],[4,5],[7,5],[7,2],[11,2]] },
+  { name: '컴플라이언스팀', hard: 1.37, points: [[0,6],[6,6],[6,3],[9,3],[9,1],[11,1]] },
+  { name: '아시아 지사장실', hard: 1.37, points: [[0,2],[3,2],[3,5],[11,5]] },
+  { name: '뉴욕 CEO실', hard: 1.35, points: [[0,4],[6,4],[6,3],[11,3]] },
 ];
 const PER = 5;
 const STAFF = {
@@ -325,6 +352,10 @@ const WORK = {
   // 중견기업: 처리하면 재수정 2건으로 쪼개진다
   revise:  { icon: '📝', name: '수정 요청', hp: 70, speed: .7, pay: 10, split: 'redo' },
   redo:    { icon: '🔁', name: '재수정',   hp: 25, speed: .9, pay: 6 },
+  // 대기업: 결재판이 처음 몇 번의 공격을 거의 막는다. 빠른 손으로 벗겨야 한다
+  approval: { icon: '📋', name: '결재 서류', hp: 80, speed: .65, pay: 28, shield: 3 },
+  // 외국계: 3초마다 벨이 울려 가까운 직원이 1.5초 동안 일을 못 한다. 멀리서 때리는 게 답
+  call: { icon: '📞', name: '컨퍼런스콜', hp: 110, speed: .6, pay: 35, every: 3, reach: 1.6, mute: 1.5 },
 };
 
 // 길이 지나는 칸을 순서대로
@@ -387,6 +418,8 @@ function wave(week, map = 0) {
   for (let i = 0; i < 5 + 2 * week; i++)
     list.push(week >= 3 && i % 6 === 5 ? 'meeting' : week >= 2 && i % 3 === 2 ? 'mail' : i % 2 && week < 2 ? 'mail' : 'report');
   if (map >= PER && week > 1) for (let i = 0; i < list.length; i += 4) if (list[i] === 'report') list[i] = 'revise';
+  if (map >= 2 * PER && week > 1) for (let i = 2; i < list.length; i += 4) if (list[i] === 'report') list[i] = 'approval';
+  if (map >= 3 * PER && week > 1) for (let i = 3; i < list.length; i += 6) if (list[i] === 'report') list[i] = 'call';
   if (week === 4 || week === 7 || week === LAST) list.push('urgent');
   return list;
 }
@@ -400,17 +433,24 @@ function step(s, dt) {
   s.timer -= dt;
   if (s.queue.length && s.timer <= 0) {
     const type = s.queue.shift(), hp = Math.round(WORK[type].hp * MAPS[s.map].hard * s.ease[1] * s.ease[2] ** (s.week - 1));
-    s.work.push({ id: ++s.id, type, d: 0, hp, max: hp, slow: 0 });
+    s.work.push({ id: ++s.id, type, d: 0, hp, max: hp, slow: 0, shield: WORK[type].shield || 0 });
     s.timer = Math.max(.45, 1.5 - s.week * .11);
   }
   for (const w of s.work) {
     w.d += WORK[w.type].speed * dt * (w.slow > 0 ? .5 : 1);
     w.slow -= dt;
     [w.x, w.y] = pos(s.path, w.d);
+    const k = WORK[w.type];
+    if (k.mute && (w.ring = (w.ring ?? 1) - dt) <= 0) {
+      w.ring = k.every;
+      for (const p of Object.values(s.staff))
+        if (STAFF[p.type].dmg && Math.hypot(w.x - p.col - .5, w.y - p.row - .5) <= k.reach) p.mute = k.mute;
+    }
   }
   for (const p of Object.values(s.staff)) {
     const t = STAFF[p.type];
     if (!t.dmg) continue;
+    if (p.mute > 0) { p.mute -= dt; continue; }
     p.wait -= dt * (boosted(s, p) ? 1.4 : 1);
     if (p.wait > 0) continue;
     // 사거리 안에서 가장 멀리 간 업무부터
@@ -421,9 +461,11 @@ function step(s, dt) {
     const dmg = Math.round(power(p));
     const hits = t.splash ? s.work.filter(w => w.hp > 0 && Math.hypot(w.x - target.x, w.y - target.y) <= t.splash) : [target];
     for (const w of hits) {
-      w.hp -= dmg;
+      const real = w.shield > 0 ? Math.round(dmg * .2) : dmg;
+      if (w.shield > 0) w.shield--;
+      w.hp -= real;
       if (t.slow) w.slow = 1.5;
-      s.events.push({ kind: 'hit', x: w.x, y: w.y, dmg });
+      s.events.push({ kind: 'hit', x: w.x, y: w.y, dmg: real });
     }
     p.wait = t.rate;
     s.events.push({ kind: 'shot', row: p.row, col: p.col, x: target.x, y: target.y, icon: t.shot });
@@ -518,6 +560,8 @@ const ART = {
   coffee: svg('<rect x="7" y="4" width="26" height="35" rx="3" fill="url(#steel)"/><rect x="10" y="7" width="20" height="9" rx="1.500" fill="#14171c"/><path d="M12 9.500h9" stroke="#59e0ff" stroke-width="1.200"/><circle cx="26" cy="12" r="2" fill="#d33"/><rect x="11" y="19" width="18" height="17" fill="#22252b"/><path d="M18 19h4v4h-4z" fill="url(#steel)"/><path d="M14.500 27h11v6q-5.500 5-11 0z" fill="url(#paper)"/><ellipse cx="20" cy="27" rx="5.500" ry="1.300" fill="#4a2a14"/><path d="M18 25q-3-3 0-5M22 25q-2-3 1-5" stroke="#fff9" fill="none"/>'),
 };
 const MOB = {
+  call: svg('<circle cx="20" cy="20" r="17" fill="url(#steel)" stroke="#2a2f38" stroke-width=".8"/><circle cx="20" cy="20" r="12" fill="#1f2430"/><path d="M14 13q3-3 5 1l-1 3q2 5 6 6l3-1q4 3 1 5-4 4-10-2t-4-12z" fill="#5be37d"/><path d="M28 6q6 3 7 9M31 2q7 4 8 11" stroke="#ffb300" stroke-width="1.600" fill="none"/>'),
+  approval: svg('<rect x="6" y="5" width="28" height="33" rx="3" fill="url(#kraft)" stroke="#6b4a1f" stroke-width=".9"/><rect x="10" y="10" width="20" height="25" fill="url(#paper)"/><rect x="14" y="2" width="12" height="7" rx="2" fill="url(#steel)"/><path d="M13 16h14M13 20h14M13 24h8" stroke="#77809a" stroke-width=".9"/><circle cx="24" cy="29" r="4.500" fill="none" stroke="#d9303e" stroke-width="1.600"/>'),
   revise: svg('<path d="M8 3h18l7 7v27H8z" fill="url(#paper)" stroke="#7b8496" stroke-width=".7"/><path d="M26 3v7h7" fill="#c3c9d4"/><path d="M11 11h11M11 16h19M11 21h19M11 26h14" stroke="#77809a" stroke-width=".9"/><path d="M11 15l17 3M12 25l13-5" stroke="#d9303e" stroke-width="1.800" fill="none"/><path d="M22 35l12-13 4 4-12 13-5 1z" fill="#d9303e" stroke="#7a1620" stroke-width=".7"/>'),
   redo: svg('<path d="M11 8h15l5 5v21H11z" fill="url(#paper)" stroke="#7b8496" stroke-width=".8"/><circle cx="21" cy="23" r="7" fill="none" stroke="#e07a10" stroke-width="2.600" stroke-dasharray="33 11"/><path d="M25 14l5 4-6 3z" fill="#e07a10"/>'),
   mail: svg('<rect x="3" y="10" width="34" height="23" rx="2" fill="url(#paper)" stroke="#7b8496" stroke-width=".8"/><path d="M3 33l13-12M37 33L24 21" stroke="#98a0b0" fill="none"/><path d="M3 11l17 13 17-13z" fill="#e3e7ee" stroke="#7b8496" stroke-width=".8"/><circle cx="33" cy="11" r="6" fill="#d9303e"/><text x="33" y="14" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">1</text>'),
@@ -536,11 +580,15 @@ const DECO = [
   svg('<rect x="3" y="5" width="34" height="31" rx="2" fill="#0b1030" stroke="#c9a94a" stroke-width="1.500"/><circle cx="29" cy="12" r="3.500" fill="#fdf3c0"/><path d="M5 36V22h7v-6h6v12h5V19h7v8h5v9z" fill="#1d2756"/><g fill="#ffd96a"><path d="M7 25h2v2H7zM14 19h2v2h-2zM14 24h2v2h-2zM25 23h2v2h-2zM32 30h2v2h-2zM20 31h2v2h-2z"/></g>'),
 ];
 const PLACE = ['가로수길 정문', '대리석 안내 데스크', '원목 바닥 업무 공간', '레드카펫 임원 복도', '야경이 보이는 집무실',
-  '통유리 신사옥 로비', '파티션 가득한 영업장', '화이트보드 기획실', '원탁이 있는 전략실', '통창 본부장실'];
+  '통유리 신사옥 로비', '파티션 가득한 영업장', '화이트보드 기획실', '원탁이 있는 전략실', '통창 본부장실',
+  '방문증 게이트가 있는 접수처', '네온 간판 마케팅팀', '금고 같은 재무팀', '조용한 카펫 비서실', '꼭대기 층 사장실',
+  '만국기가 걸린 라운지', '시차 시계가 늘어선 영업팀', '서류 금고 옆 감사 구역', '한강이 보이는 지사장실', '마천루 꼭대기 CEO실'];
 // 회사: 이름, 직급 사다리(첫 칸은 입사 직급, 층을 하나 깰 때마다 한 칸)
 const COMPANIES = [
   { icon: '🏠', name: '중소기업', ladder: ['사원', '대리', '과장', '부장', '임원', '대표이사'] },
   { icon: '🏢', name: '중견기업', ladder: ['대리', '과장', '차장', '부장', '이사', '본부장'] },
+  { icon: '🏙️', name: '대기업', ladder: ['과장', '차장', '부장', '이사', '상무', '사장'] },
+  { icon: '🌏', name: '외국계 대기업', ladder: ['부장', '이사', '상무', '전무', '부사장', '글로벌 CEO'] },
 ];
 const coOf = map => Math.floor(map / PER);
 const floorsOf = c => [...Array(PER).keys()].map(i => c * PER + i);
@@ -762,7 +810,7 @@ function playEvents() {
 // 길 칸의 화살표와 입구·출구 표시
 const pathMarks = () => new Map(s.path.map(([x, y], i) => {
   const n = s.path[i + 1];
-  return [y * COLS + x, i === 0 ? '<b>수신함▶</b>' : !n ? `<b>🚪 ${s.map % PER < PER - 1 ? MAPS[s.map + 1].name.replace(/^\S+ /, '') : coOf(s.map) ? '본부장석' : '대표석'}</b>` :
+  return [y * COLS + x, i === 0 ? '<b>수신함▶</b>' : !n ? `<b>🚪 ${s.map % PER < PER - 1 ? MAPS[s.map + 1].name.replace(/^\S+ /, '') : ['대표석', '본부장석', '사장석', 'CEO석'][coOf(s.map)]}</b>` :
     n[0] > x ? '›' : n[0] < x ? '‹' : n[1] > y ? '⌄' : '⌃'];
 }));
 const range = document.createElement('div');
@@ -797,6 +845,7 @@ function render() {
     html(b, h);
     b.classList.toggle('path', marks.has(i));
     b.classList.toggle('staff', !!p);
+    b.classList.toggle('muted', p?.mute > 0);
     b.classList.toggle('boost', !!p && !!STAFF[p.type].dmg && boosted(s, p));
     b.setAttribute('aria-label', `${COL[c]}${r + 1} ${label}`);
   });
@@ -813,6 +862,7 @@ function render() {
     }
     place(e, w.x, w.y);
     e.classList.toggle('slow', w.slow > 0);
+    e.classList.toggle('guard', w.shield > 0);
     set(e.querySelector('span'), String(Math.max(0, Math.ceil(w.hp))));
     e.querySelector('u').style.width = Math.max(0, w.hp / w.max * 100) + '%';
   }
@@ -845,7 +895,7 @@ function drawBanner() {
   banner.classList.toggle('order', !info && !picking && s.over === 'win');
   if (banner.hidden) return;
   if (info) return html(banner, infoCard());
-  if (picking) return html(banner, `<b>어디로 출근할까요?</b><br>다섯 층을 모두 클리어하면 ${COMPANIES[co].ladder[PER]}에 취임합니다. (현재 직급: ${myTitle()})${co ? '<br>📝 <b>수정 요청</b>은 처리하면 재수정 2건으로 쪼개집니다. (2주차부터)' : ''}${companies()}${ladder()}${tower()}`);
+  if (picking) return html(banner, `<b>어디로 출근할까요?</b><br>다섯 층을 모두 클리어하면 ${COMPANIES[co].ladder[PER]}에 취임합니다. (현재 직급: ${myTitle()})${['', '<br>📝 <b>수정 요청</b>은 처리하면 재수정 2건으로 쪼개집니다. (2주차부터)', '<br>📋 <b>결재 서류</b>는 처음 3번의 공격을 거의 막습니다. 손 빠른 직원으로 벗기세요. (2주차부터)', '<br>📞 <b>컨퍼런스콜</b>은 벨이 울리면 가까운 직원을 멈춥니다. 사거리 긴 직원을 길에서 떨어뜨려 앉히세요. (2주차부터)'][co]}${companies()}${ladder()}${tower()}`);
   if (report && !s.over) return html(banner, reportDoc());
   if (s.over === 'win') {
     const c = coOf(s.map), all = done(c), top = COMPANIES[c].ladder[PER], next = COMPANIES[c + 1];
@@ -853,7 +903,7 @@ function drawBanner() {
     return html(banner, `<h2>${all ? top + ' 취임' : '인사발령 통지'}</h2>
       <p><b>${MAPS[s.map].name}</b> (${PLACE[s.map]}) 업무를 완수함<br>처리 ${s.done}건 · 남은 평판 ${s.rep}<br>
       ${!all ? `현재 직급: <b>${myTitle()}</b> · 남은 부서 ${PER - clearedIn(c)}곳`
-        : `전 부서를 평정한 귀하를 <b>${top}</b>${c ? '으로' : '로'} 임명함.` + (next ? `<br>📨 <b>${next.name}</b>에서 이직 제안이 도착함` : '')}</p>
+        : `전 부서를 평정한 귀하를 <b>${top}</b>${['로', '으로', '으로', '로'][c]} 임명함.` + (next ? `<br>📨 <b>${next.name}</b>에서 이직 제안이 도착함` : '')}</p>
       ${ladder()}<p><span class="stamp">${all ? '이사회<br>승인' : '인사팀'}</span></p>
       ${!all ? `<button data-map="${rest}">다음 부서로</button>` : next ? `<button data-map="${(c + 1) * PER}">${next.name}으로 이직</button>` : ''}<button data-pick>부서 선택</button>`);
   }
